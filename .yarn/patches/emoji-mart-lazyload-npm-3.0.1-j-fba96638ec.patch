@@ -180,3 +180,49 @@ index f6115f819a8e3bb250509a3c62785992ca035d50..d8db1217e54790e52d0133ec90e606e0
          }
  
          var category = customCategories[emoji.customCategory];
+diff --git a/dist/components/category.js b/dist/components/category.js
+--- a/dist/components/category.js
++++ b/dist/components/category.js
+@@ -56,7 +56,7 @@
+     _this.data = props.data;
+     _this.setContainerRef = _this.setContainerRef.bind((0, _assertThisInitialized2["default"])(_this));
+     _this.setLabelRef = _this.setLabelRef.bind((0, _assertThisInitialized2["default"])(_this));
+-    _this.imageObserver = new window.IntersectionObserver(function (entries, observer) {
++    _this.imageObserver = props.imageObserver || new window.IntersectionObserver(function (entries, observer) {
+       entries.forEach(function (entry) {
+         if (entry.isIntersecting) {
+           var image = entry.target;
+diff --git a/dist/components/picker/nimble-picker.js b/dist/components/picker/nimble-picker.js
+--- a/dist/components/picker/nimble-picker.js
++++ b/dist/components/picker/nimble-picker.js
+@@ -655,6 +655,7 @@
+           perLine: perLine,
+           "native": _native,
+           hasStickyPosition: _this4.hasStickyPosition,
++          imageObserver: _this4.props.imageObserver,
+           data: _this4.data,
+           i18n: _this4.i18n,
+           recent: category.id == _this4.RECENT_CATEGORY.id ? recent : undefined,
+diff --git a/dist-es/components/category.js b/dist-es/components/category.js
+--- a/dist-es/components/category.js
++++ b/dist-es/components/category.js
+@@ -36,7 +36,7 @@
+     _this.data = props.data;
+     _this.setContainerRef = _this.setContainerRef.bind(_assertThisInitialized(_this));
+     _this.setLabelRef = _this.setLabelRef.bind(_assertThisInitialized(_this));
+-    _this.imageObserver = new window.IntersectionObserver(function (entries, observer) {
++    _this.imageObserver = props.imageObserver || new window.IntersectionObserver(function (entries, observer) {
+       entries.forEach(function (entry) {
+         if (entry.isIntersecting) {
+           var image = entry.target;
+diff --git a/dist-es/components/picker/nimble-picker.js b/dist-es/components/picker/nimble-picker.js
+--- a/dist-es/components/picker/nimble-picker.js
++++ b/dist-es/components/picker/nimble-picker.js
+@@ -620,6 +620,7 @@
+           perLine: perLine,
+           "native": _native,
+           hasStickyPosition: _this4.hasStickyPosition,
++          imageObserver: _this4.props.imageObserver,
+           data: _this4.data,
+           i18n: _this4.i18n,
+           recent: category.id == _this4.RECENT_CATEGORY.id ? recent : undefined,
