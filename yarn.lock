@@ -7129,14 +7129,14 @@ __metadata:
 
 "emoji-mart@patch:emoji-mart-lazyload@npm%3A3.0.1-j#./.yarn/patches/emoji-mart-lazyload-npm-3.0.1-j-fba96638ec.patch::locator=%40mastodon%2Fmastodon%40workspace%3A.":
   version: 3.0.1-j
-  resolution: "emoji-mart@patch:emoji-mart-lazyload@npm%3A3.0.1-j#./.yarn/patches/emoji-mart-lazyload-npm-3.0.1-j-fba96638ec.patch::version=3.0.1-j&hash=17320b&locator=%40mastodon%2Fmastodon%40workspace%3A."
+  resolution: "emoji-mart@patch:emoji-mart-lazyload@npm%3A3.0.1-j#./.yarn/patches/emoji-mart-lazyload-npm-3.0.1-j-fba96638ec.patch::version=3.0.1-j&hash=f76464&locator=%40mastodon%2Fmastodon%40workspace%3A."
   dependencies:
     "@babel/runtime": "npm:^7.0.0"
     intersection-observer: "npm:^0.12.0"
     prop-types: "npm:^15.6.0"
   peerDependencies:
     react: ^0.14.0 || ^15.0.0-0 || ^16.0.0 || ^17.0.0
-  checksum: 10c0/3e645a797bea42df47d19bcfc2da86f9ae79608764f84284fefc122e948da10f62409a664febfffdb5e3ab30365472de00728285e9d93e4782be97f6b081f65c
+  checksum: 10c0/ead2bb9e71b90c8a5bb917bd4ebd44aff9da81779167c3062a507f7e172b1da89140506e2f82cc8fe2dacecd2d7e567927a339570c6e013789f0a81dad0a90d4
   languageName: node
   linkType: hard
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type {
   FC,
   MouseEvent as ReactMouseEvent,
@@ -13,6 +13,7 @@ import { assetHost } from '@/mastodon/utils/config';
 
 import { EMOJI_MODE_NATIVE } from './constants';
 import EmojiData from './emoji_data.json';
+import { createPickerImageLoader } from './image_loader';
 import { useEmojiAppState } from './mode';
 import { usePickerEmojis } from './picker';
 
@@ -126,6 +127,14 @@ export const Picker: FC<PickerProps> = ({
   } = useDesktopAnchorDrag();
   const { mode } = useEmojiAppState();
   const { categories, emojis } = usePickerEmojis();
+  const imageLoader = useMemo(() => createPickerImageLoader(), []);
+  useLayoutEffect(() => {
+    imageLoader.resume();
+    rootRef.current
+      ?.querySelectorAll<HTMLImageElement>('.emoji-mart-scroll img[data-src]')
+      .forEach((image) => { imageLoader.observe(image); });
+    return () => { imageLoader.destroy(); };
+  }, [imageLoader, rootRef]);
 
   return (
     <div
@@ -149,6 +158,7 @@ export const Picker: FC<PickerProps> = ({
         native={mode === EMOJI_MODE_NATIVE}
         backgroundImageFn={backgroundImageFn}
         {...props}
+        {...{ imageObserver: imageLoader }}
       />
     </div>
   );
