@@ -16,6 +16,7 @@ import type {
 } from '../hotkeys';
 import { Hotkeys } from '../hotkeys';
 import { Poll } from '../poll';
+import { StatusReactions } from '../status_reactions';
 
 import { StatusActionBar } from './action_bar';
 import { StatusAttachments } from './attachments';
@@ -272,6 +273,9 @@ export const Status: React.FC<StatusProps> = ({
 
           {(variant === 'page' || (showActions && !isQuotedPost)) && (
             <footer className={classes.footer}>
+              {showActions && !isQuotedPost && (
+                <StatusReactions statusId={status.id} />
+              )}
               {showActions && !isQuotedPost && (
                 <StatusActionBar
                   statusId={status.id}

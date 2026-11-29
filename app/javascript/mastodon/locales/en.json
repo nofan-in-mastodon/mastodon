@@ -1551,5 +1551,11 @@
   "search_filters.time_year": "Past year",
   "search_results.clear_filters": "Clear filters and search again",
   "search_results.filtered_no_results_description": "Remove a filter above, or clear all filters to search again with the same keywords.",
-  "search_results.filtered_no_results_title": "No posts match these filters"
+  "search_results.filtered_no_results_title": "No posts match these filters",
+  "status.react": "Add emoji reaction",
+  "status.reactions": "Emoji reactions",
+  "status.reaction_error": "Could not update your reaction. Please try again.",
+  "status.more_reactions": "Show all reactions",
+  "notification.reaction": "{name} reacted to your post",
+  "notification.reaction.name_and_others": "{name} and {count, plural, one {# other} other {# others}} reacted to your post"
 }

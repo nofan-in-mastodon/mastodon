@@ -1548,5 +1548,11 @@
   "search_filters.time_year": "最近一年",
   "search_results.clear_filters": "清除筛选并重新搜索",
   "search_results.filtered_no_results_description": "可以移除上方某个筛选条件，或清除全部筛选，使用相同关键词重新搜索。",
-  "search_results.filtered_no_results_title": "没有符合当前筛选条件的嘟文"
+  "search_results.filtered_no_results_title": "没有符合当前筛选条件的嘟文",
+  "status.react": "添加表情回应",
+  "status.reactions": "表情回应",
+  "status.reaction_error": "回应更新失败，请重试。",
+  "status.more_reactions": "显示全部回应",
+  "notification.reaction": "{name} 对你的嘟文添加了表情回应",
+  "notification.reaction.name_and_others": "{name} 和其他 {count} 人对你的嘟文添加了表情回应"
 }

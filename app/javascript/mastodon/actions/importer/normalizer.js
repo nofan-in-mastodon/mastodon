@@ -35,6 +35,16 @@ export function normalizeStatus(status, normalOldStatus, { bogusQuotePolicy = fa
   if (bogusQuotePolicy)
     normalStatus.quote_approval = null;
 
+  // Public streaming updates do not contain viewer-specific reaction flags.
+  // Preserve only an existing flag for that emoji; authenticated API responses win.
+  if (status.reactions) {
+    const previous = normalOldStatus?.get('reactions');
+    normalStatus.reactions = status.reactions.map(reaction => ({
+      ...reaction,
+      me: reaction.me ?? previous?.find(item => item.get('name') === reaction.name)?.get('me') ?? false,
+    }));
+  }
+
   normalStatus.account = status.account.id;
 
   if (status.reblog && status.reblog.id) {

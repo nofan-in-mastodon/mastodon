@@ -1,3 +1,4 @@
+import type { ApiStatusReactionJSON } from '@/mastodon/api_types/reactions';
 // See app/serializers/rest/status_serializer.rb
 
 import type { ApiAccountJSON } from './accounts';
@@ -83,6 +84,7 @@ export interface ApiFilterResultJSON {
 }
 
 export interface ApiStatusJSON {
+  reactions?: ApiStatusReactionJSON[];
   id: string;
   created_at: string;
   in_reply_to_id?: string;

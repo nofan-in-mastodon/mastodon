@@ -26,6 +26,7 @@ defaults: &defaults
   flavour: 'mastodon-ui'
   skin: 'default'
   theme_color: 'indigo'
+  nofan_reactions_enabled: false
   nofan_snow_enabled: false
   thumbnail_description: ''
   trends: true

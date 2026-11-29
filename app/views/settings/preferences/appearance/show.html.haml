@@ -23,6 +23,7 @@
 
   .fields-group
     = f.simple_fields_for :settings, current_user.settings do |ff|
+      = ff.input :visible_reactions, as: :integer, label: t('nofan_reactions.visible'), input_html: { min: 0, max: 30 }
       - if Themes.instance.flavours.size > 1 || Themes.instance.all_skins.size > 1
         = ff.input :flavour_and_skin,
                    as: :grouped_select,
