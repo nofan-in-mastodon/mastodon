@@ -23,13 +23,21 @@
     width: 36px;
     height: 36px;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 35%);
-    border-radius: 50%;
-    background: rgb(35 39 55 / 85%);
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
     color: #fff;
     font-size: 21px;
     cursor: pointer;
     pointer-events: auto;
+
+    &:hover,
+    &:active,
+    &:disabled {
+      background: transparent;
+      box-shadow: none;
+    }
 
     &:focus-visible {
       outline: 3px solid #6364ff;
