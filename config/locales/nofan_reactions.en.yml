@@ -1,0 +1,11 @@
+en:
+  nofan_reactions:
+    admin_label: Enable emoji reactions to posts
+    admin_hint: Requires compatible main, Beta and background workers. Favorites remain available.
+    visible: Maximum emoji reaction types shown (0 hides reactions)
+    email: Someone reacted to your post
+  notification_mailer:
+    reaction:
+      body: "%{name} reacted to your post:"
+      subject: "%{name} reacted to your post"
+      title: New reaction

@@ -4,6 +4,9 @@ import type { ApiAccountJSON } from './api_types/accounts';
 type InitialStateLanguage = [code: string, name: string, localName: string];
 
 interface InitialStateMeta {
+  reactions_enabled?: boolean;
+  max_reactions?: number;
+  visible_reactions?: number;
   access_token: string;
   advanced_layout?: boolean;
   auto_play_gif: boolean;

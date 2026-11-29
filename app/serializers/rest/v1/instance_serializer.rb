@@ -75,6 +75,11 @@ class REST::V1::InstanceSerializer < ActiveModel::Serializer
         min_expiration: PollExpirationValidator::MIN_EXPIRATION,
         max_expiration: PollExpirationValidator::MAX_EXPIRATION,
       },
+
+      reactions: {
+        enabled: Setting.nofan_reactions_enabled,
+        max_reactions: StatusReactionValidator::LIMIT,
+      },
     }
   end
 

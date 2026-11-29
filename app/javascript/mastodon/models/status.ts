@@ -15,6 +15,7 @@ import type {
   ApiQuoteJSON,
   ApiQuotePolicyJSON,
 } from '@/mastodon/api_types/quotes';
+import type { ApiStatusReactionJSON } from '@/mastodon/api_types/reactions';
 import type {
   ApiFilterResultJSON,
   ApiMentionJSON,
@@ -33,6 +34,7 @@ export type { StatusVisibility } from '@/mastodon/api_types/statuses';
 export type Status = Immutable.Map<string, unknown>;
 
 export interface StatusShape {
+  reactions?: ApiStatusReactionJSON[];
   id: string;
   account: string;
   created_at: string;

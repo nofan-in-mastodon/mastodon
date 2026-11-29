@@ -1,0 +1,56 @@
+.nofan-reactions {
+  margin-block: 8px;
+  font-size: 13px;
+
+  &__items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+
+  button {
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentcolor;
+    border-radius: 12px;
+    padding: 4px 8px;
+    min-height: 32px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  button[aria-pressed='true'] {
+    color: var(--color-text-brand, #6364ff);
+    background: rgb(99 100 255 / 10%);
+  }
+
+  button:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+
+  button:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: 2px;
+  }
+
+  .emojione {
+    width: 20px;
+    height: 20px;
+  }
+
+  &__picker {
+    max-width: calc(100vw - 16px);
+  }
+
+  details {
+    margin-block-start: 4px;
+  }
+
+  summary {
+    cursor: pointer;
+  }
+}

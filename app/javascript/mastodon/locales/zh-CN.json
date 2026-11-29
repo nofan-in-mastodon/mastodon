@@ -1476,5 +1476,11 @@
   "visibility_modal.quote_label": "谁可以引用",
   "visibility_modal.quote_nobody": "仅限自己",
   "visibility_modal.quote_public": "任何人",
-  "visibility_modal.save": "保存"
+  "visibility_modal.save": "保存",
+  "status.react": "添加表情回应",
+  "status.reactions": "表情回应",
+  "status.reaction_error": "回应更新失败，请重试。",
+  "status.more_reactions": "显示全部回应",
+  "notification.reaction": "{name} 对你的嘟文添加了表情回应",
+  "notification.reaction.name_and_others": "{name} 和其他 {count} 人对你的嘟文添加了表情回应"
 }

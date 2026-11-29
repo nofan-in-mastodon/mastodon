@@ -1466,5 +1466,11 @@
   "visibility_modal.quote_label": "Who can quote",
   "visibility_modal.quote_nobody": "Just me",
   "visibility_modal.quote_public": "Anyone",
-  "visibility_modal.save": "Save"
+  "visibility_modal.save": "Save",
+  "status.react": "Add emoji reaction",
+  "status.reactions": "Emoji reactions",
+  "status.reaction_error": "Could not update your reaction. Please try again.",
+  "status.more_reactions": "Show all reactions",
+  "notification.reaction": "{name} reacted to your post",
+  "notification.reaction.name_and_others": "{name} and {count, plural, one {# other} other {# others}} reacted to your post"
 }

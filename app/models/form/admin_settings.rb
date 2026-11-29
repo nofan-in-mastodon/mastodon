@@ -23,6 +23,7 @@ class Form::AdminSettings
     peers_api_enabled
     preview_sensitive_media
     custom_css
+    nofan_reactions_enabled
     nofan_snow_enabled
     profile_directory
     thumbnail
@@ -61,6 +62,7 @@ class Form::AdminSettings
   ).freeze
 
   BOOLEAN_KEYS = %i(
+    nofan_reactions_enabled
     nofan_snow_enabled
     allow_referrer_origin
     timeline_preview

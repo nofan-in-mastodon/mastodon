@@ -4,7 +4,7 @@ class StatusRelationshipsPresenter
   PINNABLE_VISIBILITIES = %w(public unlisted private).freeze
 
   attr_reader :reblogs_map, :favourites_map, :mutes_map, :pins_map,
-              :bookmarks_map, :filters_map, :attributes_map
+              :bookmarks_map, :filters_map, :attributes_map, :reactions_map
 
   def initialize(statuses, current_account_id = nil, **options)
     @current_account_id = current_account_id
@@ -12,6 +12,8 @@ class StatusRelationshipsPresenter
     # Keeping a reference to @statuses is ok since `StatusRelationshipsPresenter`
     # basically never outlives the statuses collection it is passed
     @statuses = statuses
+    reaction_ids = statuses.compact.flat_map { |s| [s.id, s.proper.id, s.proper.quote&.quoted_status_id] }.compact.uniq
+    @reactions_map = StatusReactionsPresenter.map(reaction_ids, current_account_id)
 
     if current_account_id.nil?
       @preloaded_account_relations = {}

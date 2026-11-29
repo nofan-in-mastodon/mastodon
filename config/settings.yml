@@ -24,6 +24,7 @@ defaults: &defaults
   theme: 'default'
   flavour: 'mastodon-ui'
   skin: 'default'
+  nofan_reactions_enabled: false
   nofan_snow_enabled: false
   thumbnail_description: ''
   trends: true

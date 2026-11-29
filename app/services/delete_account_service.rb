@@ -155,6 +155,7 @@ class DeleteAccountService < BaseService
     purge_polls!
     purge_generated_notifications!
     purge_favourites!
+    purge_status_reactions!
     purge_bookmarks!
     purge_feeds!
     purge_other_associations!
@@ -201,6 +202,17 @@ class DeleteAccountService < BaseService
       Chewy.strategy.current.update(StatusesIndex, ids) if Chewy.enabled?
       Rails.cache.delete_multi(ids.flat_map { |id| ["v3:statuses/#{id}", "statuses/show:v3:statuses/#{id}"] })
       favourites.delete_all
+    end
+  end
+
+  def purge_status_reactions!
+    @account.status_reactions.in_batches do |status_reactions|
+      ids = status_reactions.distinct.pluck(:status_id)
+      Rails.cache.delete_multi(ids.flat_map { |id| ["statuses/#{id}", "v3:statuses/#{id}", "statuses/show:v3:statuses/#{id}", "fan-out/#{id}"] })
+      status_reactions.delete_all
+      next unless Setting.nofan_reactions_enabled
+
+      DistributionWorker.push_bulk(ids) { |id| [id, { 'update' => true, 'skip_notifications' => true }] }
     end
   end
 

@@ -5,6 +5,7 @@ import classNames from 'classnames';
 
 import type { Merge } from 'type-fest';
 
+import { StatusReactions } from '@/mastodon/components/status_reactions';
 import { selectPlainAccount } from '@/mastodon/selectors/accounts';
 import { selectStatusFilters } from '@/mastodon/selectors/filters';
 import { selectExpandedStatus } from '@/mastodon/selectors/statuses';
@@ -244,13 +245,16 @@ export const StatusRedesign: React.FC<StatusRedesignProps> = ({
           )}
 
           {showActions && !isQuotedPost && (
-            <StatusActionBar
-              scrollKey={scrollKey}
-              statusId={status.id}
-              contextType={contextType}
-              withDismiss={withDismiss}
-              withCounters={withCounters}
-            />
+            <>
+              <StatusReactions statusId={status.id} />
+              <StatusActionBar
+                scrollKey={scrollKey}
+                statusId={status.id}
+                contextType={contextType}
+                withDismiss={withDismiss}
+                withCounters={withCounters}
+              />
+            </>
           )}
         </StatusContentWrapper>
       </div>

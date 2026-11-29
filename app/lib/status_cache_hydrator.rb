@@ -74,6 +74,7 @@ class StatusCacheHydrator
     payload[:bookmarked] = flags['bookmarked']
     payload[:pinned]     = flags['pinned'] if status.account_id == account.id
     payload[:filtered]   = mapped_applied_custom_filter(account, status)
+    payload[:reactions] = serialized_reactions(account.id, status)
     payload[:quote_approval][:current_user] = status.quote_policy_for_account(account) if payload[:quote_approval]
     payload[:quote] = hydrate_quote_payload(payload[:quote], status.quote, account, nested:) if payload[:quote]
 
@@ -154,6 +155,18 @@ class StatusCacheHydrator
     ActiveModelSerializers::SerializableResource.new(
       filter,
       serializer: REST::FilterResultSerializer
+    ).as_json
+  end
+
+  def serialized_reactions(account_id, status)
+    return [] unless Setting.nofan_reactions_enabled
+
+    reactions = status.reactions(account_id)
+    ActiveModelSerializers::SerializableResource.new(
+      reactions,
+      each_serializer: REST::StatusReactionSerializer,
+      scope: Account.find(account_id).user,
+      scope_name: :current_user
     ).as_json
   end
 

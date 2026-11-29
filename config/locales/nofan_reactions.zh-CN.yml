@@ -1,0 +1,11 @@
+zh-CN:
+  nofan_reactions:
+    admin_label: 开启嘟文表情回应
+    admin_hint: 需主站、Beta 和后台任务均兼容后启用，收藏功能保持可用。
+    visible: 最多显示的表情回应种类（0 为隐藏）
+    email: 有人对你的嘟文添加表情回应
+  notification_mailer:
+    reaction:
+      body: "%{name} 对你的嘟文添加了表情回应："
+      subject: "%{name} 对你的嘟文添加了表情回应"
+      title: 新的表情回应

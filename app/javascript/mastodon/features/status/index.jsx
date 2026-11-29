@@ -1,3 +1,4 @@
+import { StatusReactions } from '@/mastodon/components/status_reactions';
 import PropTypes from 'prop-types';
 
 import { defineMessages } from 'react-intl';
@@ -608,6 +609,7 @@ class Status extends ImmutablePureComponent {
                   multiColumn={multiColumn}
                 />
 
+                <StatusReactions statusId={status.get('id')} />
                 <ActionBar
                   key={`action-bar-${status.get('id')}`}
                   status={status}

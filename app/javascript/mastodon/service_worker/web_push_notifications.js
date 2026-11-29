@@ -73,7 +73,7 @@ const cloneNotification = notification => {
 };
 
 const formatMessage = (messageId, locale, values = {}) =>
-  (new IntlMessageFormat(locales[locale][messageId], locale)).format(values);
+  (new IntlMessageFormat(locales[locale]?.[messageId] ?? locales.en[messageId], locale)).format(values);
 
 const htmlToPlainText = html =>
   unescape(html.replace(/<br\s*\/?>/g, '\n').replace(/<\/p><p>/g, '\n\n').replace(/<[^>]*>/g, ''));
