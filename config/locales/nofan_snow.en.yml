@@ -1,0 +1,7 @@
+en:
+  nofan_snow:
+    admin_label: Snow effect
+    admin_hint: Enable snow on site pages. Visitors can turn it off individually. Refresh pages after saving.
+    enable: Enable snow
+    disable: Disable snow
+    reduced_motion: Snow is paused because reduced motion is enabled on your device.

@@ -27,6 +27,13 @@
               input_html: { rows: 8 },
               wrapper: :with_block_label
 
+  .fields-group
+    = f.input :nofan_snow_enabled,
+              as: :boolean,
+              label: t('nofan_snow.admin_label'),
+              hint: t('nofan_snow.admin_hint'),
+              wrapper: :with_label
+
   .fields-row
     .fields-row__column.fields-row__column-6.fields-group
       = f.input :mascot,

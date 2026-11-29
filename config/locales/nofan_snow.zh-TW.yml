@@ -1,0 +1,7 @@
+zh-TW:
+  nofan_snow:
+    admin_label: 飄雪效果
+    admin_hint: 為站點頁面啟用飄雪效果，使用者可以自行關閉。儲存後重新整理頁面生效。
+    enable: 開啟飄雪
+    disable: 關閉飄雪
+    reduced_motion: 系統已開啟減少動態效果，飄雪已暫停。
