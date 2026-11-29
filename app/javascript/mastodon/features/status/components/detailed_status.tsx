@@ -27,6 +27,7 @@ import MediaGallery from 'mastodon/components/media_gallery';
 import { PictureInPicturePlaceholder } from 'mastodon/components/picture_in_picture_placeholder';
 import StatusContent from 'mastodon/components/status_content';
 import { QuotedStatus } from 'mastodon/components/status_quoted';
+import { StatusReactions } from 'mastodon/components/status_reactions';
 import { VisibilityIcon } from 'mastodon/components/visibility_icon';
 import { Audio } from 'mastodon/features/audio';
 import { CollectionPreviewCard } from 'mastodon/features/collections/components/collection_preview_card';
@@ -54,6 +55,7 @@ export const DetailedStatus: React.FC<{
   domain: string;
   showMedia?: boolean;
   withLogo?: boolean;
+  showReactions?: boolean;
   overrideDisplayName?: React.ReactNode;
   pictureInPicture: any;
   onToggleHidden?: (status: any) => void;
@@ -70,6 +72,7 @@ export const DetailedStatus: React.FC<{
   domain,
   showMedia,
   withLogo,
+  showReactions = false,
   overrideDisplayName,
   pictureInPicture,
   onToggleMediaVisibility,
@@ -537,6 +540,8 @@ export const DetailedStatus: React.FC<{
             {favouriteLink}
           </div>
         </div>
+
+        {showReactions && <StatusReactions statusId={status.get('id')} />}
       </div>
     </div>
   );
