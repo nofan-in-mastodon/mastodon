@@ -19,8 +19,8 @@ RSpec.describe 'Browser account switching' do
     post auth_accounts_add_path, params: { current_account_id: user.account.id }, as: :json
   end
 
-  def switch_to(user, from: nil)
-    post auth_accounts_switch_path, params: { account_id: user.account.id, current_account_id: from&.account&.id }, as: :json
+  def switch_to(user, from: nil, headers: {})
+    post auth_accounts_switch_path, params: { account_id: user.account.id, current_account_id: from&.account&.id }, headers: headers, as: :json
   end
 
   it 'requires authentication to add an account' do
@@ -155,6 +155,53 @@ RSpec.describe 'Browser account switching' do
 
     expect(response).to have_http_status(422)
     expect(account_list['current_account_id']).to eq alice.account.id.to_s
+  ensure
+    ActionController::Base.allow_forgery_protection = original
+  end
+
+  def page_csrf_token
+    get '/home'
+    response.parsed_body.at_css('meta[name=csrf-token]')['content']
+  end
+
+  def save_web_settings(browser, token, value)
+    browser.put '/api/web/settings',
+                params: { data: { test_setting: value } },
+                headers: { 'X-CSRF-Token' => token },
+                as: :json
+  end
+
+  def open_account_page(session_cookies)
+    open_session do |browser|
+      session_cookies.each { |name, value| browser.cookies[name] = value }
+      browser.get '/home'
+      expect(browser.response).to have_http_status(200)
+    end
+  end
+
+  it 'uses the same CSRF session across parallel page loads immediately after a switch' do
+    login(alice)
+    add_account(alice)
+    login(bob)
+    original = ActionController::Base.allow_forgery_protection
+    ActionController::Base.allow_forgery_protection = true
+
+    switch_token = page_csrf_token
+    switch_to(alice, from: bob, headers: { 'X-CSRF-Token' => switch_token })
+    expect(response).to have_http_status(200)
+
+    switched_cookies = cookies.to_hash
+    first_token = page_csrf_token
+
+    # A parallel response using the post-switch cookies can reach the browser later.
+    second_page = open_account_page(switched_cookies)
+    save_web_settings(second_page, first_token, true)
+    expect(second_page.response).to have_http_status(200)
+    expect(Web::Setting.find_by!(user: alice).data).to include('test_setting' => true)
+
+    save_web_settings(second_page, switch_token, false)
+    expect(second_page.response).to have_http_status(422)
+    expect(Web::Setting.find_by!(user: alice).data).to include('test_setting' => true)
   ensure
     ActionController::Base.allow_forgery_protection = original
   end
