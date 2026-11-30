@@ -1,0 +1,16 @@
+en:
+  nofan_reaction_preferences:
+    title: "Emoji reactions"
+    visibility:
+      label: "Reaction bar visibility"
+      auto: "Automatic"
+      always: "Always show"
+      never: "Always hide"
+      hint: "Automatic hides the reaction bar on timeline posts with no reactions. Open the post to react."
+    order:
+      label: "Reaction order"
+      auto: "Automatic"
+      arrival: "Arrival order"
+      count: "Count"
+      available: "Available first"
+      hint: "Automatic gives priority to higher counts and keeps existing reactions in place. Available first puts Unicode and local emoji first."

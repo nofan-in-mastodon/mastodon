@@ -9,7 +9,7 @@ class StatusReactionsPresenter
     return {} unless Setting.nofan_reactions_enabled
 
     scope = StatusReaction.where(status_id: status_ids)
-    counts = scope.group(:status_id, :name, :custom_emoji_id).count
+    counts = scope.group(:status_id, :name, :custom_emoji_id).order(Arel.sql('MIN(status_reactions.id)')).count
     emojis = CustomEmoji.where(id: counts.keys.filter_map(&:last)).index_by(&:id)
     own = account_id ? scope.where(account_id: account_id).pluck(:status_id, :name, :custom_emoji_id).to_set : Set.new
     counts.each_with_object({}) do |((status_id, name, emoji_id), count), map|

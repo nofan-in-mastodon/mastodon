@@ -1,0 +1,16 @@
+zh-CN:
+  nofan_reaction_preferences:
+    title: "表情回应"
+    visibility:
+      label: "表情回应栏显示"
+      auto: "自动"
+      always: "始终显示"
+      never: "始终隐藏"
+      hint: "自动会收起时间线里还没有回应的嘟文的回应栏。打开嘟文详情仍可添加回应。"
+    order:
+      label: "表情回应栏排序"
+      auto: "自动"
+      arrival: "到达序"
+      count: "计数序"
+      available: "可用优先"
+      hint: "自动优先显示人数较多的回应，显示后保持原位。可用优先会把标准表情和本站自定义表情排在前面。"

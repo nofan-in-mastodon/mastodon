@@ -49,3 +49,16 @@ it('remembers custom images and fills a bounded quick tray without duplicates', 
 it('recovers from malformed tray preferences', () => {
   expect(reactionTray('{')).toHaveLength(8);
 });
+
+it('uses arrival, current count or local availability as requested', () => {
+  const rows = [
+    { name: 'cat@remote.example', count: 10 },
+    { name: '😂', count: 1 },
+    { name: '❤️', count: 5 },
+  ];
+  const names = (mode: 'arrival' | 'count' | 'available') =>
+    stableReactionRows(rows, [], mode).map((row) => row.name);
+  expect(names('arrival')).toEqual(['cat@remote.example', '😂', '❤️']);
+  expect(names('count')).toEqual(['cat@remote.example', '❤️', '😂']);
+  expect(names('available')).toEqual(['❤️', '😂', 'cat@remote.example']);
+});

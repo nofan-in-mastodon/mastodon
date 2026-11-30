@@ -9,6 +9,8 @@ export type InitialStateLanguage = [
 
 interface InitialStateMeta {
   reactions_enabled?: boolean;
+  reaction_bar_visibility?: 'auto' | 'always' | 'never';
+  reaction_bar_order?: 'auto' | 'arrival' | 'count' | 'available';
   max_reactions?: number;
   access_token: string;
   advanced_layout?: boolean;
