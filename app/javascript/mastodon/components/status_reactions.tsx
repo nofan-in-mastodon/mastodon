@@ -61,7 +61,9 @@ const Reactions: React.FC<{ statusId: string; detailed?: boolean }> = ({
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<string[]>([]);
   const [expanded, setExpanded] = useState(false);
-  const reactions = stableReactionRows(status?.reactions ?? [], order);
+  const mode = initialState?.meta.reaction_bar_order ?? 'auto';
+  const visibility = initialState?.meta.reaction_bar_visibility ?? 'always';
+  const reactions = stableReactionRows(status?.reactions ?? [], order, mode);
   const names = reactions.map((row) => row.name);
   if (
     names.length !== order.length ||
@@ -76,7 +78,13 @@ const Reactions: React.FC<{ statusId: string; detailed?: boolean }> = ({
       ? reactions
       : visibleReactionRows(reactions, DEFAULT_VISIBLE_REACTIONS);
 
-  if (!enabled || !status) return null;
+  if (
+    !enabled ||
+    !status ||
+    visibility === 'never' ||
+    (!detailed && visibility === 'auto' && reactions.length === 0)
+  )
+    return null;
 
   const change = async (name: string, remove = false) => {
     if (!me || inFlight.current) return;

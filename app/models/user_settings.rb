@@ -38,6 +38,8 @@ class UserSettings
   setting_inverse_alias :indexable, :noindex
 
   namespace :web do
+    setting :reaction_bar_visibility, default: 'always', in: %w(auto always never)
+    setting :reaction_bar_order, default: 'auto', in: %w(auto arrival count available)
     setting :advanced_layout, default: false
     setting :trends, default: true
     setting :use_blurhash, default: true

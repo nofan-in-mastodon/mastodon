@@ -5,7 +5,18 @@ export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '🥰', '😢'
 export function stableReactionRows(
   rows: ApiStatusReactionJSON[],
   previous: string[],
-) {
+  mode: 'auto' | 'arrival' | 'count' | 'available' = 'auto',
+): ApiStatusReactionJSON[] {
+  if (mode === 'arrival') return rows;
+  if (mode === 'count') return [...rows].sort((a, b) => b.count - a.count);
+  if (mode === 'available') {
+    const local = rows.filter((row) => !row.name.includes('@'));
+    const remote = rows.filter((row) => row.name.includes('@'));
+    return [
+      ...stableReactionRows(local, previous),
+      ...stableReactionRows(remote, previous),
+    ];
+  }
   const remaining = new Map(rows.map((row) => [row.name, row]));
   const result: ApiStatusReactionJSON[] = [];
   for (const name of previous) {

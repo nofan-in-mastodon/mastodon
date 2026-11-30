@@ -33,6 +33,8 @@ class InitialStateSerializer < ActiveModel::Serializer
       store[:use_blurhash]      = object_account_user.setting_use_blurhash
       store[:use_pending_items] = object_account_user.setting_use_pending_items
       store[:show_trends]       = Setting.trends && object_account_user.setting_trends
+      store[:reaction_bar_visibility] = object_account_user.settings['web.reaction_bar_visibility']
+      store[:reaction_bar_order] = object_account_user.settings['web.reaction_bar_order']
       store[:emoji_style]       = object_account_user.settings['web.emoji_style']
       store[:wrapstodon]        = wrapstodon
       store[:on_this_day]       = on_this_day
