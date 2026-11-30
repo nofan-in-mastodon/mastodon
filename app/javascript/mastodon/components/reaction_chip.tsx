@@ -55,29 +55,18 @@ export const ReactionChip = ({
 }) => {
   const intl = useIntl();
   const [open, setOpen] = useState(false);
-  const [pinned, setPinned] = useState(false);
   const [page, setPage] = useState<AccountsPage | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
   const [anchor, setAnchor] = useState<HTMLSpanElement | null>(null);
   const count = useRef<HTMLButtonElement>(null);
   const [panel, setPanel] = useState<HTMLDivElement | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const clear = () => {
-    clearTimeout(timer.current);
-  };
   const path =
     `v1/statuses/${statusId}/reactions/${encodeURIComponent(reaction.name)}/accounts` as const;
   const title = intl.formatMessage({
     id: 'status.reaction_accounts',
     defaultMessage: 'People who reacted',
   });
-  useEffect(
-    () => () => {
-      clearTimeout(timer.current);
-    },
-    [],
-  );
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -102,18 +91,6 @@ export const ReactionChip = ({
     setLoading(true);
     setOpen(true);
   };
-  const leave = (related: EventTarget | null) => {
-    if (pinned) return;
-    if (
-      related instanceof Node &&
-      (anchor?.contains(related) || panel?.contains(related))
-    )
-      return;
-    clear();
-    timer.current = setTimeout(() => {
-      setOpen(false);
-    }, 200);
-  };
   const more = async () => {
     if (!page?.next_max_id || loading) return;
     setLoading(true);
@@ -136,15 +113,6 @@ export const ReactionChip = ({
     <span
       className={`nofan-reactions__chip${reaction.me ? ' nofan-reactions__chip--own' : ''}`}
       ref={setAnchor}
-      onMouseEnter={() => {
-        clear();
-        timer.current = setTimeout(() => {
-          showAccounts();
-        }, 300);
-      }}
-      onMouseLeave={(e) => {
-        leave(e.relatedTarget);
-      }}
     >
       <button
         type='button'
@@ -154,9 +122,7 @@ export const ReactionChip = ({
         title={reaction.name}
         disabled={disabled}
         onClick={() => {
-          clear();
           setOpen(false);
-          setPinned(false);
           change(reaction.name, !!reaction.me);
         }}
       >
@@ -169,14 +135,8 @@ export const ReactionChip = ({
         aria-label={`${title}: ${reaction.name} (${reaction.count})`}
         aria-expanded={open}
         onClick={() => {
-          clear();
-          if (open && pinned) {
-            setOpen(false);
-            setPinned(false);
-          } else {
-            setPinned(true);
-            showAccounts();
-          }
+          if (open) setOpen(false);
+          else showAccounts();
         }}
       >
         {reaction.count}
@@ -188,9 +148,7 @@ export const ReactionChip = ({
         placement='top-start'
         offset={4}
         onClose={() => {
-          clear();
           setOpen(false);
-          setPinned(false);
           count.current?.focus();
         }}
       >
@@ -201,10 +159,6 @@ export const ReactionChip = ({
             role='dialog'
             aria-label={title}
             className='nofan-reactions__accounts'
-            onMouseEnter={clear}
-            onMouseLeave={(e) => {
-              leave(e.relatedTarget);
-            }}
           >
             <div className='nofan-reactions__preview'>
               <ReactionImage reaction={reaction} />

@@ -208,25 +208,3 @@ it('loads the selected emoji accounts when the count is clicked', async () => {
   expect(mocks.post).not.toHaveBeenCalled();
   expect(mocks.put).not.toHaveBeenCalled();
 });
-
-it('pins the hovered account preview when the count is clicked', async () => {
-  render(<StatusReactions statusId='10' />);
-  const counter = screen.getByRole('button', {
-    name: 'People who reacted: 😂 (2)',
-  });
-  const chip = counter.parentElement;
-  if (!chip) throw new Error('Expected the counter inside its chip');
-  fireEvent.mouseEnter(chip);
-  await waitFor(() => {
-    expect(mocks.get).toHaveBeenCalledTimes(1);
-  });
-  fireEvent.click(counter);
-  fireEvent.mouseLeave(chip, {
-    relatedTarget: document.body,
-  });
-  await new Promise((resolve) => {
-    setTimeout(resolve, 250);
-  });
-  expect(counter.getAttribute('aria-expanded')).toBe('true');
-  expect(mocks.get).toHaveBeenCalledTimes(1);
-});

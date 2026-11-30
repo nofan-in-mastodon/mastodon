@@ -40,7 +40,7 @@ Favourites remain independent, including their existing counts and API. With the
 
 Reaction chips keep their existing order while counts update. Initial and newly arriving types use descending counts; the viewer's own response remains visible beyond the feed limit. Details show all types. Collapsed feed overflow expands with image rendering preserved.
 
-Click the emoji to add/remove, or the count to open paginated accounts. Hover is a transient preview; clicking pins the panel. Account lookup enforces original post visibility, read scope, and account exclusion rules. Escape/outside click dismisses the panel. No account list is fetched before the panel opens.
+Click the emoji to add/remove, or the count to open paginated accounts. Account lookup enforces original post visibility, read scope, and account exclusion rules. Escape/outside click dismisses the panel. No account list is fetched before the panel opens.
 
 The picker adds an eight-item quick tray. Successful selections, including local custom images, are remembered through the existing per-account web settings; malformed preferences fall back to defaults. Existing custom category covers, selection/order, drag scrolling and lazy loading remain unchanged. Both Unicode and custom reactions use existing emoji rendering rather than injected scripts. No CSP change or dependency/migration is required for this refinement.
 
