@@ -167,18 +167,18 @@
   min-width: 48px;
   max-width: 112px;
   overflow-wrap: anywhere;
-  font-size: 32px;
+  font-size: 24px;
 
   .emojione {
-    width: 48px;
-    height: 48px;
+    width: 24px;
+    height: 24px;
     margin: 0;
   }
 
   img.emojione {
     width: auto;
     max-width: 112px;
-    max-height: 64px;
+    max-height: 24px;
     object-fit: contain;
   }
 

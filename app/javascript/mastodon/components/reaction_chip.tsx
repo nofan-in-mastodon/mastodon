@@ -9,8 +9,13 @@ import { apiRequestGet } from '@/mastodon/api';
 import type { ApiAccountJSON } from '@/mastodon/api_types/accounts';
 import type { ApiStatusReactionJSON } from '@/mastodon/api_types/reactions';
 import { Emoji } from '@/mastodon/components/emoji';
-import { CustomEmojiProvider } from '@/mastodon/components/emoji/context';
+import {
+  AnimateEmojiContext,
+  CustomEmojiProvider,
+} from '@/mastodon/components/emoji/context';
 import { Popover } from '@/mastodon/components/popover';
+import { useHovering } from '@/mastodon/hooks/useHovering';
+import { autoPlayGif } from '@/mastodon/initial_state';
 
 import type { DisplayReaction } from './reaction_rows';
 
@@ -56,6 +61,8 @@ export const ReactionChip = ({
   change: (name: string, remove: boolean) => void;
 }) => {
   const intl = useIntl();
+  const { hovering, handleMouseEnter, handleMouseLeave } =
+    useHovering(autoPlayGif);
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState<AccountsPage | null>(null);
   const [error, setError] = useState(false);
@@ -119,6 +126,9 @@ export const ReactionChip = ({
     <span
       className={`nofan-reactions__chip${reaction.me ? ' nofan-reactions__chip--own' : ''}`}
       ref={setAnchor}
+      data-wxw-emoji-preview='off'
+      onMouseEnter={handleMouseEnter}
+      onMouseLeave={handleMouseLeave}
     >
       <button
         type='button'
@@ -132,7 +142,9 @@ export const ReactionChip = ({
           change(reaction.ownName ?? reaction.name, !!reaction.me);
         }}
       >
-        <ReactionImage reaction={reaction} />
+        <AnimateEmojiContext.Provider value={hovering}>
+          <ReactionImage reaction={reaction} />
+        </AnimateEmojiContext.Provider>
       </button>
       <button
         type='button'
@@ -165,6 +177,7 @@ export const ReactionChip = ({
             role='dialog'
             aria-label={title}
             className='nofan-reactions__accounts'
+            data-wxw-emoji-preview='off'
           >
             <div className='nofan-reactions__preview'>
               <ReactionImage reaction={reaction} />

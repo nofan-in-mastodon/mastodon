@@ -254,6 +254,7 @@ const Reactions: React.FC<{
         <div
           {...props}
           className='nofan-reactions__picker'
+          data-wxw-emoji-preview='off'
           role='dialog'
           aria-label={pickerTitle}
           onClick={(event) => {

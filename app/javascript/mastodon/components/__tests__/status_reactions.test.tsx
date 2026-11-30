@@ -51,7 +51,8 @@ vi.mock('@/mastodon/store', async (original) => ({
 vi.mock('@/mastodon/components/emoji', () => ({
   Emoji: ({ code }: { code: string }) => <span>{code}</span>,
 }));
-vi.mock('@/mastodon/components/emoji/context', () => ({
+vi.mock('@/mastodon/components/emoji/context', async (original) => ({
+  ...(await original<object>()),
   CustomEmojiProvider: ({ children }: { children: React.ReactNode }) =>
     children,
 }));
