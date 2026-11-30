@@ -43,6 +43,8 @@ class Auth::AccountsController < ApplicationController
     leave_current_account
     cookies.signed['_session_id'] = { value: target.session_id, httponly: true, same_site: :lax, expires: 1.year.from_now }
     sign_in(:user, target.user)
+    # Seed the new session before parallel requests can generate different tokens.
+    form_authenticity_token
     respond_to do |format|
       format.html { redirect_to '/home' }
       format.json { render json: { redirect_to: '/home' } }
