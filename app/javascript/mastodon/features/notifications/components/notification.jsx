@@ -15,6 +15,7 @@ import InsertChartIcon from '@/material-icons/400-24px/insert_chart.svg?react';
 import PersonIcon from '@/material-icons/400-24px/person-fill.svg?react';
 import PersonAddIcon from '@/material-icons/400-24px/person_add-fill.svg?react';
 import { Account } from 'mastodon/components/account';
+import { ReactionImage } from '@/mastodon/components/reaction_image';
 import { LinkedDisplayName } from '@/mastodon/components/display_name';
 import { Icon }  from 'mastodon/components/icon';
 import { injectIntl } from '@/mastodon/components/intl';
@@ -31,6 +32,8 @@ import Report from './report';
 import { StatusBoostIcon, StatusLikeIcon, StatusQuoteIcon } from '@/mastodon/components/status/icons';
 
 const messages = defineMessages({
+  reaction: { id: 'notification.reaction', defaultMessage: '{name} reacted to your status' },
+  reactionWithEmoji: { id: 'notification.reaction_with_emoji', defaultMessage: '{name} reacted to your post with {emoji}' },
   favourite: { id: 'notification.favourite', defaultMessage: '{name} favorited your post' },
   favourite_redesign: { id: 'notification.like', defaultMessage: '{name} liked your post' },
   follow: { id: 'notification.follow', defaultMessage: '{name} followed you' },
@@ -213,16 +216,17 @@ class Notification extends ImmutablePureComponent {
   renderReaction (notification, link) {
     const { intl, unread } = this.props;
 
-    const likeMessage = { id: 'notification.reaction', defaultMessage: '{name} reacted to your post' };
+    const reaction = notification.get('reaction')?.toJS();
+    const message = reaction ? messages.reactionWithEmoji : messages.reaction;
 
     return (
       <Hotkeys handlers={this.getHandlers()}>
-        <div className={classNames('notification notification-reaction focusable', { unread })} tabIndex={0} aria-label={notificationForScreenReader(intl, intl.formatMessage(likeMessage, { name: notification.getIn(['account', 'acct']) }), notification.get('created_at'))}>
+        <div className={classNames('notification notification-reaction focusable', { unread })} tabIndex={0} aria-label={notificationForScreenReader(intl, intl.formatMessage(message, { name: notification.getIn(['account', 'acct']), emoji: reaction?.name }), notification.get('created_at'))}>
           <div className='notification__message'>
             <Icon id='star' icon={StatusLikeIcon} className='star-icon' />
 
             <span title={notification.get('created_at')}>
-              <FormattedMessage {...likeMessage} values={{ name: link }} />
+              <FormattedMessage {...message} values={{ name: link, emoji: reaction ? <ReactionImage reaction={reaction} /> : undefined }} />
             </span>
           </div>
 

@@ -1051,6 +1051,8 @@
   "notification.own_poll": "您的投票已結束",
   "notification.poll": "您曾投過的投票已經結束",
   "notification.quoted_update": "{name} 已編輯一則您曾引用之嘟文",
+  "notification.reaction_with_emoji": "{name} 用 {emoji} 回應了你的嘟文",
+  "notification.reaction_with_emoji.name_and_others": "{name} 和其他 {count} 人用 {emoji} 回應了你的嘟文",
   "notification.reblog": "{name} 已轉嘟您的嘟文",
   "notification.reblog.name_and_others_with_link": "{name} 與<a>{count, plural, other {其他 # 個人}}</a>已轉嘟您的嘟文",
   "notification.relationships_severance_event": "與 {name} 失去連結",

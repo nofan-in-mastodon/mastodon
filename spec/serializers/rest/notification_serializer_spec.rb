@@ -27,6 +27,25 @@ RSpec.describe REST::NotificationSerializer do
     end
   end
 
+  context 'with a Unicode reaction' do
+    let(:reaction) { Fabricate(:status_reaction, name: '😂', custom_emoji: nil) }
+    let(:notification) { Fabricate(:notification, type: :reaction, activity: reaction, account: current_user.account) }
+
+    it 'includes the emoji from this notification' do
+      expect(subject).to include('type' => 'reaction', 'reaction' => { 'name' => '😂' })
+    end
+  end
+
+  context 'with a remote custom emoji reaction' do
+    let(:emoji) { Fabricate(:custom_emoji, shortcode: 'cat', domain: 'example.com') }
+    let(:reaction) { Fabricate(:status_reaction, name: 'cat', custom_emoji: emoji) }
+    let(:notification) { Fabricate(:notification, type: :reaction, activity: reaction, account: current_user.account) }
+
+    it 'includes both image variants and the origin' do
+      expect(subject.fetch('reaction')).to include('name' => 'cat@example.com', 'url' => a_string_starting_with('https://'), 'static_url' => a_string_starting_with('https://'))
+    end
+  end
+
   shared_examples 'with fallback notifications' do |type, fabricator|
     let(:notification) { Fabricate(:notification, type:, activity: Fabricate(fabricator), account: current_user.account) }
 

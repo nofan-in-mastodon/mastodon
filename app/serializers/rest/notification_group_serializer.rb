@@ -16,6 +16,7 @@ class REST::NotificationGroupSerializer < ActiveModel::Serializer
 
   attribute :sample_account_ids
   attribute :status_id, if: :status_type?
+  belongs_to :status_reaction, key: :reaction, serializer: REST::NotificationReactionSerializer, if: -> { object.type == :reaction && (object.notifications_count == 1 || object.group_key&.start_with?(Notification::Groups::REACTION_GROUP_PREFIX)) }
   belongs_to :report, if: :report_type?, serializer: REST::ReportSerializer
   belongs_to :account_relationship_severance_event, key: :event, if: :relationship_severance_event?, serializer: REST::AccountRelationshipSeveranceEventSerializer
   belongs_to :account_warning, key: :moderation_warning, if: :moderation_warning_event?, serializer: REST::AccountWarningSerializer

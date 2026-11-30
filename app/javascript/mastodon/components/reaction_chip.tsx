@@ -7,47 +7,18 @@ import { Link } from 'react-router-dom';
 
 import { apiRequestGet } from '@/mastodon/api';
 import type { ApiAccountJSON } from '@/mastodon/api_types/accounts';
-import type { ApiStatusReactionJSON } from '@/mastodon/api_types/reactions';
-import { Emoji } from '@/mastodon/components/emoji';
-import {
-  AnimateEmojiContext,
-  CustomEmojiProvider,
-} from '@/mastodon/components/emoji/context';
+import { AnimateEmojiContext } from '@/mastodon/components/emoji/context';
 import { Popover } from '@/mastodon/components/popover';
 import { useHovering } from '@/mastodon/hooks/useHovering';
 import { autoPlayGif } from '@/mastodon/initial_state';
 
+import { ReactionImage } from './reaction_image';
 import type { DisplayReaction } from './reaction_rows';
 
 interface AccountsPage {
   accounts: ApiAccountJSON[];
   next_max_id: string | null;
 }
-
-export const ReactionImage = ({
-  reaction,
-}: {
-  reaction: ApiStatusReactionJSON;
-}) => {
-  const code = reaction.name.split('@')[0] ?? reaction.name;
-  return (
-    <CustomEmojiProvider
-      emojis={
-        reaction.url
-          ? [
-              {
-                shortcode: code,
-                url: reaction.url,
-                static_url: reaction.static_url ?? reaction.url,
-              },
-            ]
-          : []
-      }
-    >
-      <Emoji code={reaction.url ? `:${code}:` : reaction.name} />
-    </CustomEmojiProvider>
-  );
-};
 
 export const ReactionChip = ({
   statusId,
