@@ -92,7 +92,7 @@ const Reactions: React.FC<{
   const [order, setOrder] = useState<string[]>([]);
   const [expanded, setExpanded] = useState(false);
   const mode = initialState?.meta.reaction_bar_order ?? 'auto';
-  const visibility = initialState?.meta.reaction_bar_visibility ?? 'always';
+  const visibility = initialState?.meta.reaction_bar_visibility ?? 'auto';
   const merge = initialState?.meta.reaction_bar_merge ?? 'auto';
   const rawReactions = status?.reactions ?? [];
   const rows =

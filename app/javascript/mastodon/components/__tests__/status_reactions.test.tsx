@@ -1,3 +1,4 @@
+import type { ApiStatusReactionJSON } from '@/mastodon/api_types/reactions';
 /* eslint-disable react/jsx-no-bind -- Inline handlers in the test picker mock. */
 import type * as InitialState from '@/mastodon/initial_state';
 import type * as Store from '@/mastodon/store';
@@ -17,7 +18,11 @@ const mocks = vi.hoisted(() => ({
   get: vi.fn(),
   dispatch: vi.fn(),
   enabled: true,
-  status: { id: '10', reactions: [{ name: '😂', count: 2, me: false }] },
+  merge: 'auto',
+  status: {
+    id: '10',
+    reactions: [{ name: '😂', count: 2, me: false }] as ApiStatusReactionJSON[],
+  },
 }));
 vi.mock('@/mastodon/api', async (original) => ({
   ...(await original<object>()),
@@ -40,6 +45,9 @@ vi.mock('@/mastodon/initial_state', async (original) => ({
         return mocks.enabled;
       },
       max_reactions: 1,
+      get reaction_bar_merge() {
+        return mocks.merge;
+      },
     },
   },
 }));
@@ -85,6 +93,7 @@ vi.mock('@/mastodon/features/emoji/emoji_picker', () => ({
 
 beforeEach(() => {
   mocks.enabled = true;
+  mocks.merge = 'auto';
   mocks.status = { id: '10', reactions: [{ name: '😂', count: 2, me: false }] };
   mocks.post.mockReset().mockResolvedValue({ id: '10', reactions: [] });
   mocks.put.mockReset().mockResolvedValue({ id: '10', reactions: [] });
@@ -208,4 +217,75 @@ it('loads the selected emoji accounts when the count is clicked', async () => {
   });
   expect(mocks.post).not.toHaveBeenCalled();
   expect(mocks.put).not.toHaveBeenCalled();
+});
+
+it('hides an empty timeline row by default while retaining the detail picker', () => {
+  mocks.status.reactions = [];
+  const { rerender } = render(<StatusReactions statusId='10' />);
+  expect(screen.queryByRole('button')).toBeNull();
+  rerender(<StatusReactions statusId='10' detailed />);
+  expect(
+    screen.getByRole('button', { name: 'Add emoji reaction' }),
+  ).toBeTruthy();
+});
+
+it.each([
+  ['auto', false, true],
+  ['auto', true, false],
+  ['always', false, true],
+  ['always', true, true],
+  ['separate', false, false],
+  ['separate', true, false],
+])(
+  'renders %s (detail=%s) with matching sources grouped=%s',
+  (mode, detailed, grouped) => {
+    mocks.merge = mode;
+    mocks.status.reactions = [
+      { name: 'cat', count: 2 },
+      { name: 'cat@a.example', count: 3, match: true, me: true },
+      { name: 'cat@b.example', count: 4 },
+    ];
+    render(<StatusReactions statusId='10' detailed={detailed} />);
+    expect(
+      screen.getByRole('button', { name: 'cat@b.example: 4' }),
+    ).toBeTruthy();
+    if (grouped) {
+      expect(
+        screen
+          .getByRole('button', { name: 'cat: 5' })
+          .getAttribute('aria-pressed'),
+      ).toBe('true');
+      expect(
+        screen.queryByRole('button', { name: 'cat@a.example: 3' }),
+      ).toBeNull();
+    } else {
+      expect(screen.getByRole('button', { name: 'cat: 2' })).toBeTruthy();
+      expect(
+        screen.getByRole('button', { name: 'cat@a.example: 3' }),
+      ).toBeTruthy();
+    }
+  },
+);
+
+it('requests the merged responder list and removes the original remote response', async () => {
+  mocks.status.reactions = [
+    { name: 'cat', count: 2 },
+    { name: 'cat@a.example', count: 3, match: true, me: true },
+  ];
+  render(<StatusReactions statusId='10' />);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'People who reacted: cat (5)' }),
+  );
+  await waitFor(() => {
+    expect(mocks.get).toHaveBeenCalledWith(
+      'v1/statuses/10/reactions/cat/accounts',
+      { merged: true },
+    );
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'cat: 5' }));
+  await waitFor(() => {
+    expect(mocks.post).toHaveBeenCalledWith(
+      'v1/statuses/10/unreact/cat%40a.example',
+    );
+  });
 });
