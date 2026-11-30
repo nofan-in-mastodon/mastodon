@@ -5,6 +5,8 @@ type InitialStateLanguage = [code: string, name: string, localName: string];
 
 interface InitialStateMeta {
   reactions_enabled?: boolean;
+  reaction_favourite_button?: 'direct' | 'tray';
+  reaction_bar_merge?: 'auto' | 'always' | 'separate';
   reaction_bar_visibility?: 'auto' | 'always' | 'never';
   reaction_bar_order?: 'auto' | 'arrival' | 'count' | 'available';
   max_reactions?: number;

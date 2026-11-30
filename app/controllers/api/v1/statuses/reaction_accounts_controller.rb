@@ -9,7 +9,14 @@ class Api::V1::Statuses::ReactionAccountsController < Api::V1::Statuses::BaseCon
     emoji = CustomEmoji.find_by(shortcode: name, domain: domain)
     accounts = Account.without_suspended
     accounts = accounts.not_excluded_by_account(current_account) if current_account
-    scope = @status.proper.status_reactions.where(name: name, custom_emoji: emoji, account_id: accounts.select(:id))
+    scope = @status.proper.status_reactions.where(name: name, account_id: accounts.select(:id))
+    scope = if params[:merged] == 'true' && domain.nil? && emoji
+              matches = StatusReactionEmojiMatches.call(CustomEmoji.where(id: scope.select(:custom_emoji_id))).keys
+              combined = scope.where(custom_emoji_id: [emoji.id, *matches])
+              StatusReaction.where(id: combined.group(:account_id).select(Arel.sql('MAX(status_reactions.id)')))
+            else
+              scope.where(custom_emoji: emoji)
+            end
     scope = scope.where(id: ...params[:max_id].to_i) if params[:max_id].present?
     limit = limit_param(DEFAULT_ACCOUNTS_LIMIT)
     rows = scope.order(id: :desc).includes(account: [:account_stat, :user]).limit(limit + 1).to_a

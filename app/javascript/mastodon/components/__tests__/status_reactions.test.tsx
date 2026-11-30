@@ -202,6 +202,7 @@ it('loads the selected emoji accounts when the count is clicked', async () => {
   await waitFor(() => {
     expect(mocks.get).toHaveBeenCalledWith(
       'v1/statuses/10/reactions/%F0%9F%98%82/accounts',
+      undefined,
     );
   });
   expect(mocks.post).not.toHaveBeenCalled();

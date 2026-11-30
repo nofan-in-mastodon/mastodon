@@ -17,6 +17,7 @@ import {
 import type { StatusInteractionIntent } from '@/mastodon/actions/interactions';
 import { statusInteraction } from '@/mastodon/actions/interactions';
 import { fetchStatus } from '@/mastodon/actions/statuses';
+import { ReactionFavouriteButton } from '@/mastodon/components/status_reactions';
 import { useCurrentAccountId } from '@/mastodon/hooks/useAccountId';
 import { useRelationship } from '@/mastodon/hooks/useRelationship';
 import { useStatus } from '@/mastodon/hooks/useStatus';
@@ -203,16 +204,18 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
         <BoostButton statusId={statusId} counters={withCounters} />
       </div>
       <div className='status__action-bar__button-wrapper'>
-        <IconButton
-          className='status__action-bar__button star-icon'
-          animate
-          active={status.favourited}
-          title={favouriteTitle}
-          icon='star'
-          iconComponent={status.favourited ? StarIcon : StarBorderIcon}
-          onClick={handleFavouriteClick}
-          counter={withCounters ? status.favourites_count : undefined}
-        />
+        <ReactionFavouriteButton statusId={statusId}>
+          <IconButton
+            className='status__action-bar__button star-icon'
+            animate
+            active={status.favourited}
+            title={favouriteTitle}
+            icon='star'
+            iconComponent={status.favourited ? StarIcon : StarBorderIcon}
+            onClick={handleFavouriteClick}
+            counter={withCounters ? status.favourites_count : undefined}
+          />
+        </ReactionFavouriteButton>
       </div>
       <div className='status__action-bar__button-wrapper'>
         <IconButton

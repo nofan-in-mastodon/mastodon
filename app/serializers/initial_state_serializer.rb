@@ -34,6 +34,8 @@ class InitialStateSerializer < ActiveModel::Serializer
       store[:use_pending_items] = object_account_user.setting_use_pending_items
       store[:show_trends]       = Setting.trends && object_account_user.setting_trends
       store[:reaction_bar_visibility] = object_account_user.settings['web.reaction_bar_visibility']
+      store[:reaction_favourite_button] = object_account_user.settings['web.reaction_favourite_button']
+      store[:reaction_bar_merge] = object_account_user.settings['web.reaction_bar_merge']
       store[:reaction_bar_order] = object_account_user.settings['web.reaction_bar_order']
       store[:emoji_style]       = object_account_user.settings['web.emoji_style']
       store[:wrapstodon]        = wrapstodon

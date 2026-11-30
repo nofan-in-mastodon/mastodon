@@ -1,3 +1,4 @@
+import { ReactionFavouriteButton } from '@/mastodon/components/status_reactions';
 import PropTypes from 'prop-types';
 import { PureComponent } from 'react';
 
@@ -336,7 +337,7 @@ class ActionBar extends PureComponent {
         <div className='detailed-status__button'>
           <BoostButton statusId={status.get('id')} />
         </div>
-        <div className='detailed-status__button'><IconButton className='star-icon' animate active={status.get('favourited')} title={favouriteTitle} icon='star' iconComponent={status.get('favourited') ? StarIcon : StarBorderIcon} onClick={this.handleFavouriteClick} /></div>
+        <div className='detailed-status__button'><ReactionFavouriteButton statusId={status.get('id')}><IconButton className='star-icon' animate active={status.get('favourited')} title={favouriteTitle} icon='star' iconComponent={status.get('favourited') ? StarIcon : StarBorderIcon} onClick={this.handleFavouriteClick} /></ReactionFavouriteButton></div>
         <div className='detailed-status__button'><IconButton className='bookmark-icon' disabled={!signedIn} active={status.get('bookmarked')} title={bookmarkTitle} icon='bookmark' iconComponent={status.get('bookmarked') ? BookmarkIcon : BookmarkBorderIcon} onClick={this.handleBookmarkClick} /></div>
 
         <div className='detailed-status__action-bar-dropdown'>

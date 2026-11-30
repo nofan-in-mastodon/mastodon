@@ -1,6 +1,7 @@
 import {
   reactionTray,
   stableReactionRows,
+  mergeReactionRows,
   visibleReactionRows,
 } from '../reaction_rows';
 
@@ -61,4 +62,21 @@ it('uses arrival, current count or local availability as requested', () => {
   expect(names('arrival')).toEqual(['cat@remote.example', '😂', '❤️']);
   expect(names('count')).toEqual(['cat@remote.example', '❤️', '😂']);
   expect(names('available')).toEqual(['❤️', '😂', 'cat@remote.example']);
+});
+
+it('merges matching sources while keeping the original own reaction identity', () => {
+  const rows = mergeReactionRows([
+    { name: 'cat@a.example', count: 2, me: true, match: true },
+    { name: 'cat', count: 3, url: 'https://local.example/cat.png' },
+    { name: 'cat@b.example', count: 4 },
+  ]);
+  expect(rows).toHaveLength(2);
+  expect(rows[0]).toMatchObject({
+    name: 'cat',
+    count: 5,
+    me: true,
+    ownName: 'cat@a.example',
+    url: 'https://local.example/cat.png',
+  });
+  expect(rows[1]?.name).toBe('cat@b.example');
 });
