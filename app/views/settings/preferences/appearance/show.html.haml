@@ -103,6 +103,16 @@
       %h2= t 'nofan_reaction_preferences.title'
 
       %fieldset.fields-group
+        %legend= t 'nofan_reaction_preferences.favourite.label'
+        .input.horizontal-options
+          = ff.input :'web.reaction_favourite_button',
+                     as: :radio_buttons,
+                     collection: %w(direct tray).map { |mode| [t("nofan_reaction_preferences.favourite.#{mode}"), mode] },
+                     label: false,
+                     hint: t('nofan_reaction_preferences.favourite.hint'),
+                     include_blank: false
+
+      %fieldset.fields-group
         %legend= t 'nofan_reaction_preferences.visibility.label'
         .input.horizontal-options
           = ff.input :'web.reaction_bar_visibility',
@@ -120,6 +130,16 @@
                      collection: %w(auto arrival count available).map { |mode| [t("nofan_reaction_preferences.order.#{mode}"), mode] },
                      label: false,
                      hint: t('nofan_reaction_preferences.order.hint'),
+                     include_blank: false
+
+      %fieldset.fields-group
+        %legend= t 'nofan_reaction_preferences.merge.label'
+        .input.horizontal-options
+          = ff.input :'web.reaction_bar_merge',
+                     as: :radio_buttons,
+                     collection: %w(auto always separate).map { |mode| [t("nofan_reaction_preferences.merge.#{mode}"), mode] },
+                     label: false,
+                     hint: t('nofan_reaction_preferences.merge.hint'),
                      include_blank: false
 
     %h2= t 'appearance.boosting_preferences'

@@ -14,3 +14,14 @@ en:
       count: "Count"
       available: "Available first"
       hint: "Automatic gives priority to higher counts and keeps existing reactions in place. Available first puts Unicode and local emoji first."
+    favourite:
+      label: "Like button behavior"
+      direct: "Like directly"
+      tray: "Open reaction tray"
+      hint: "The reaction tray also provides a separate Like action."
+    merge:
+      label: "Merge matching reactions"
+      auto: "Automatic"
+      always: "Always merge"
+      separate: "Show separately"
+      hint: "Automatic groups matching sources in timelines and shows them separately in post details."

@@ -12,6 +12,8 @@ import { Emoji } from '@/mastodon/components/emoji';
 import { CustomEmojiProvider } from '@/mastodon/components/emoji/context';
 import { Popover } from '@/mastodon/components/popover';
 
+import type { DisplayReaction } from './reaction_rows';
+
 interface AccountsPage {
   accounts: ApiAccountJSON[];
   next_max_id: string | null;
@@ -49,7 +51,7 @@ export const ReactionChip = ({
   change,
 }: {
   statusId: string;
-  reaction: ApiStatusReactionJSON;
+  reaction: DisplayReaction;
   disabled: boolean;
   change: (name: string, remove: boolean) => void;
 }) => {
@@ -70,7 +72,10 @@ export const ReactionChip = ({
   useEffect(() => {
     if (!open) return;
     let active = true;
-    void apiRequestGet<AccountsPage>(path)
+    void apiRequestGet<AccountsPage>(
+      path,
+      reaction.merged ? { merged: true } : undefined,
+    )
       .then((data) => {
         if (active) setPage(data);
       })
@@ -83,7 +88,7 @@ export const ReactionChip = ({
     return () => {
       active = false;
     };
-  }, [open, path]);
+  }, [open, path, reaction.merged]);
   const showAccounts = () => {
     if (open) return;
     setPage(null);
@@ -98,6 +103,7 @@ export const ReactionChip = ({
     try {
       const data = await apiRequestGet<AccountsPage>(path, {
         max_id: page.next_max_id,
+        merged: reaction.merged || undefined,
       });
       setPage({
         accounts: [...page.accounts, ...data.accounts],
@@ -123,7 +129,7 @@ export const ReactionChip = ({
         disabled={disabled}
         onClick={() => {
           setOpen(false);
-          change(reaction.name, !!reaction.me);
+          change(reaction.ownName ?? reaction.name, !!reaction.me);
         }}
       >
         <ReactionImage reaction={reaction} />

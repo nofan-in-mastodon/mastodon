@@ -45,3 +45,7 @@ Click the emoji to add/remove, or the count to open paginated accounts. Account 
 The picker adds an eight-item quick tray. Successful selections, including local custom images, are remembered through the existing per-account web settings; malformed preferences fall back to defaults. Existing custom category covers, selection/order, drag scrolling and lazy loading remain unchanged. Both Unicode and custom reactions use existing emoji rendering rather than injected scripts. No CSP change or dependency/migration is required for this refinement.
 
 Local-only endpoints: main http://localhost:3217, beta http://localhost:3218. Production deployment is not part of this work. Real external instance interoperability and production-scale fan-out remain separate acceptance items.
+
+### Appearance preferences
+
+See the [wxw.moe reaction module](https://github.com/wxwmoe/mastodon/tree/main/modules/status_emoji_reactions) for the reference design. In tray mode, clicking Like opens the existing picker, which includes a distinct Like action. Hiding the reaction bar restores the direct Like button. Automatic merging groups matched sources in timelines and shows separate sources in the detail view. Matching uses the shortcode, file size and media type of an enabled local emoji. This is a metadata heuristic, not a file hash. Merged counts add responses across sources, and the accounts endpoint shows each account once. Undo addresses the original selection.

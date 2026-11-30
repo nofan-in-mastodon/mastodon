@@ -1,24 +1,53 @@
 import type { ApiStatusReactionJSON } from '@/mastodon/api_types/reactions';
 
+export interface DisplayReaction extends ApiStatusReactionJSON {
+  ownName?: string;
+  merged?: boolean;
+  available?: boolean;
+}
+
+export function mergeReactionRows(
+  rows: ApiStatusReactionJSON[],
+): DisplayReaction[] {
+  const groups = new Map<string, DisplayReaction>();
+  for (const row of rows) {
+    const name = row.match ? (row.name.split('@')[0] ?? row.name) : row.name;
+    const previous = groups.get(name);
+    const image = previous && row.match ? previous : row;
+    groups.set(name, {
+      ...image,
+      name,
+      count: row.count + (previous?.count ?? 0),
+      me: !!row.me || !!previous?.me,
+      ownName: row.me ? row.name : previous?.ownName,
+      merged: !!row.match || !!previous?.merged,
+      available: !!previous?.available || !row.name.includes('@'),
+    });
+  }
+  return [...groups.values()];
+}
+
 export const QUICK_REACTIONS = ['👍', '❤️', '😂', '🎉', '🥰', '😢', '🤔', '🙏'];
 
 export function stableReactionRows(
-  rows: ApiStatusReactionJSON[],
+  rows: DisplayReaction[],
   previous: string[],
   mode: 'auto' | 'arrival' | 'count' | 'available' = 'auto',
-): ApiStatusReactionJSON[] {
+): DisplayReaction[] {
   if (mode === 'arrival') return rows;
   if (mode === 'count') return [...rows].sort((a, b) => b.count - a.count);
   if (mode === 'available') {
-    const local = rows.filter((row) => !row.name.includes('@'));
-    const remote = rows.filter((row) => row.name.includes('@'));
+    const available = (row: DisplayReaction) =>
+      row.available ?? !row.name.includes('@');
+    const local = rows.filter(available);
+    const remote = rows.filter((row) => !available(row));
     return [
       ...stableReactionRows(local, previous),
       ...stableReactionRows(remote, previous),
     ];
   }
   const remaining = new Map(rows.map((row) => [row.name, row]));
-  const result: ApiStatusReactionJSON[] = [];
+  const result: DisplayReaction[] = [];
   for (const name of previous) {
     const row = remaining.get(name);
     if (row) {
@@ -31,10 +60,7 @@ export function stableReactionRows(
   );
 }
 
-export function visibleReactionRows(
-  rows: ApiStatusReactionJSON[],
-  limit: number,
-) {
+export function visibleReactionRows(rows: DisplayReaction[], limit: number) {
   const result = rows.slice(0, limit);
   for (const row of rows) if (row.me && !result.includes(row)) result.push(row);
   return result;

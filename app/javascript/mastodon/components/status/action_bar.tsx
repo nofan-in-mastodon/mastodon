@@ -8,6 +8,7 @@ import { DotsThreeIcon, ShareNetworkIcon } from '@phosphor-icons/react';
 
 import { statusInteraction } from '@/mastodon/actions/interactions';
 import { fetchStatus } from '@/mastodon/actions/statuses';
+import { ReactionFavouriteButton } from '@/mastodon/components/status_reactions';
 import { useCurrentAccountId } from '@/mastodon/hooks/useAccountId';
 import { useDismissible } from '@/mastodon/hooks/useDismissible';
 import { useAccountStatus } from '@/mastodon/hooks/useStatus';
@@ -128,21 +129,23 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
         {withCounters && <AnimatedNumber value={status.reblogs_count} />}
       </StatusReblogButton>
 
-      <ToggleButton
-        size='sm'
-        variant='ghost'
-        active={like.active}
-        tooltip={{ type: 'label', text: like.title }}
-        leadingIcon={
-          like.active ? StatusLikeBurstActiveIcon : StatusLikeBurstIcon
-        }
-        onClick={handleLikeClick}
-        data-like-burst={likeBurst || undefined}
-        onAnimationEnd={handleLikeAnimationEnd}
-        className={classes.actionsButtonGap}
-      >
-        {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
-      </ToggleButton>
+      <ReactionFavouriteButton statusId={statusId}>
+        <ToggleButton
+          size='sm'
+          variant='ghost'
+          active={like.active}
+          tooltip={{ type: 'label', text: like.title }}
+          leadingIcon={
+            like.active ? StatusLikeBurstActiveIcon : StatusLikeBurstIcon
+          }
+          onClick={handleLikeClick}
+          data-like-burst={likeBurst || undefined}
+          onAnimationEnd={handleLikeAnimationEnd}
+          className={classes.actionsButtonGap}
+        >
+          {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
+        </ToggleButton>
+      </ReactionFavouriteButton>
 
       {isPublic && (
         <IconButton

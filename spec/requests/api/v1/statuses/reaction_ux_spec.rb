@@ -96,4 +96,27 @@ RSpec.describe 'Reaction UX endpoints', :inline_jobs do
     expect(response).to have_http_status(200)
     expect(response.parsed_body['accounts'].pluck('id')).to eq([user.account_id.to_s])
   end
+  it 'marks matching remote emoji and lists responders across the matched sources only' do
+    local = Fabricate(:custom_emoji, shortcode: 'localcat')
+    remote = Fabricate(:custom_emoji, shortcode: 'localcat', domain: 'a.example')
+    other = Fabricate(:custom_emoji, shortcode: 'localcat', domain: 'b.example')
+    remote.update_columns(image_file_size: local.image_file_size, image_content_type: local.image_content_type)
+    other.update_columns(image_file_size: local.image_file_size + 1)
+    local_actor, remote_actor, other_actor = Array.new(3) { Fabricate(:account) }
+    [[local_actor, local], [remote_actor, remote], [other_actor, other]].each do |actor, emoji|
+      StatusReaction.create!(status: status, account: actor, name: 'localcat', custom_emoji: emoji)
+    end
+
+    rows = StatusReactionsPresenter.map([status.id], nil).fetch(status.id)
+    expect(rows.select(&:match).map(&:custom_emoji)).to eq([remote])
+
+    accounts('localcat', merged: 'true')
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body['accounts'].pluck('id')).to match_array([local_actor.id.to_s, remote_actor.id.to_s])
+
+    accounts('localcat@a.example')
+    expect(response).to have_http_status(:ok)
+    expect(response.parsed_body['accounts'].pluck('id')).to eq([remote_actor.id.to_s])
+  end
+
 end

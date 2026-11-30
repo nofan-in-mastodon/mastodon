@@ -38,6 +38,8 @@ class UserSettings
 
   namespace :web do
     setting :reaction_bar_visibility, default: 'always', in: %w(auto always never)
+    setting :reaction_favourite_button, default: 'direct', in: %w(direct tray)
+    setting :reaction_bar_merge, default: 'auto', in: %w(auto always separate)
     setting :reaction_bar_order, default: 'auto', in: %w(auto arrival count available)
     setting :advanced_layout, default: false
     setting :trends, default: true
