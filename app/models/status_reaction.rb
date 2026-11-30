@@ -13,6 +13,7 @@
 #  updated_at      :datetime         not null
 #
 class StatusReaction < ApplicationRecord
+  belongs_to :favourite, inverse_of: :status_reaction
   belongs_to :account
   belongs_to :status, inverse_of: :status_reactions
   belongs_to :custom_emoji, inverse_of: :status_reactions, optional: true
@@ -23,7 +24,8 @@ class StatusReaction < ApplicationRecord
   validates_with StatusReactionValidator
 
   before_validation do
-    self.status = status.reblog if status&.reblog?
+    self.account = favourite.account if favourite
+    self.status = favourite.status if favourite
   end
 
   before_validation :set_custom_emoji

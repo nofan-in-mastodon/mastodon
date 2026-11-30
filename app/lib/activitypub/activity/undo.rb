@@ -11,10 +11,8 @@ class ActivityPub::Activity::Undo < ActivityPub::Activity
       undo_accept
     when 'Follow'
       undo_follow
-    when 'Like'
-      undo_like
-    when 'EmojiReact'
-      undo_emoji_react
+    when 'Like', 'EmojiReact'
+      undo_status_interaction
     when 'Block'
       undo_block
     when nil
@@ -104,36 +102,33 @@ class ActivityPub::Activity::Undo < ActivityPub::Activity
     end
   end
 
-  def undo_like
+  def undo_status_interaction
+    uri = object_uri
+    return unless uri.is_a?(String) && uri.present? && uri.bytesize <= 2048
+
     status = status_from_uri(target_uri)
+    return if status.nil? || !status.local?
 
-    return if status.nil? || !status.account.local?
-
-    return if undo_emoji_react(status, embedded: true)
-
-    favourite = status.favourites.find_by(account: @account)
-    favourite ? favourite.destroy : delete_later!(object_uri)
+    @account.with_lock do
+      favourite = status.favourites.find_by(account: @account)
+      favourite.destroy! if favourite && (favourite.federation_uri == uri || legacy_interaction_matches?(favourite))
+      delete_later!(uri)
+    end
   end
 
-  def undo_emoji_react(status = status_from_uri(target_uri), embedded: false)
-    content = @object['content'] || @object['_misskey_reaction']
+  def legacy_interaction_matches?(favourite)
+    return false if favourite.federation_uri.present?
+
+    reaction = favourite.status_reaction
+    content = @object['_misskey_reaction'] || @object['content']
+    return @object['type'] == 'Like' && (!Setting.nofan_reactions_enabled || content.blank? || ['❤', StatusReactionValidator::DEFAULT].include?(content)) if reaction.nil?
     return false unless content.is_a?(String) && content.bytesize <= 512
 
     name = Emoji.normalize(content)
-    return false if name.nil? || status.nil? || !status.account.local?
+    return reaction.name == name unless CUSTOM_EMOJI_REGEX.match?(name)
 
-    if CUSTOM_EMOJI_REGEX.match?(name)
-      name = name.delete(':')
-      custom_emoji = process_emoji_tags(name, @object['tag'])
-
-      return false if custom_emoji.nil?
-    end
-
-    reaction = status.status_reactions.find_by(account: @account, name: name, custom_emoji: custom_emoji)
-    return false if embedded && reaction.nil? && !Setting.nofan_reactions_enabled
-
-    reaction ? reaction.destroy : delete_later!(object_uri)
-    true
+    name = name.delete(':')
+    reaction.name == name && reaction.custom_emoji == process_emoji_tags(name, @object['tag'])
   end
 
   def undo_block

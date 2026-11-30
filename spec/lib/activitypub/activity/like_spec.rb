@@ -55,7 +55,7 @@ RSpec.describe ActivityPub::Activity::Like do
           let(:content) { '❤' }
 
           it 'creates a reaction from sender to status' do
-            expect(sender.reacted?(status, '❤️')).to be true
+            expect(sender.favourites.find_by!(status: status).status_reaction).to be_nil
           end
         end
 
@@ -63,7 +63,7 @@ RSpec.describe ActivityPub::Activity::Like do
           let(:content) { '❤️' }
 
           it 'creates a reaction from sender to status' do
-            expect(sender.reacted?(status, '❤️')).to be true
+            expect(sender.favourites.find_by!(status: status).status_reaction).to be_nil
           end
         end
 
@@ -115,5 +115,22 @@ RSpec.describe ActivityPub::Activity::Like do
         end
       end
     end
+  end
+
+  it 'handles a like replaced by an emoji, a stale undo, and a final undo' do
+    target = ActivityPub::TagManager.instance.uri_for(status)
+    actor = ActivityPub::TagManager.instance.uri_for(sender)
+    heart = { 'type' => 'Like', 'id' => "#{actor}/likes/1", 'actor' => actor, 'object' => target }
+    emoji = heart.merge('id' => "#{actor}/likes/2", 'content' => '😂')
+    described_class.new(heart, sender).perform
+    described_class.new(emoji, sender).perform
+    ActivityPub::Activity::Undo.new({ 'type' => 'Undo', 'object' => heart }, sender).perform
+    described_class.new(heart, sender).perform
+
+    expect(sender.favourites.where(status: status).count).to eq(1)
+    expect(sender.reacted?(status, '😂')).to be true
+    ActivityPub::Activity::Undo.new({ 'type' => 'Undo', 'object' => emoji }, sender).perform
+    expect(sender.favourited?(status)).to be false
+    expect(sender.reacted?(status, '😂')).to be false
   end
 end

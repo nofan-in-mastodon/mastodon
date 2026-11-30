@@ -9,6 +9,8 @@ class Api::V1::Statuses::ReactionAccountsController < Api::V1::Statuses::BaseCon
     emoji = CustomEmoji.find_by(shortcode: name, domain: domain)
     accounts = Account.without_suspended
     accounts = accounts.not_excluded_by_account(current_account) if current_account
+    return render_accounts(default_reactions(accounts)) if name == StatusReactionValidator::DEFAULT && domain.nil?
+
     scope = @status.proper.status_reactions.where(name: name, account_id: accounts.select(:id))
     scope = if params[:merged] == 'true' && domain.nil? && emoji
               matches = StatusReactionEmojiMatches.call(CustomEmoji.where(id: scope.select(:custom_emoji_id))).keys
@@ -17,6 +19,18 @@ class Api::V1::Statuses::ReactionAccountsController < Api::V1::Statuses::BaseCon
             else
               scope.where(custom_emoji: emoji)
             end
+    render_accounts(scope)
+  end
+
+  private
+
+  def default_reactions(accounts)
+    status = @status.proper
+    emojis = status.status_reactions.where.not(favourite_id: nil).select(:favourite_id)
+    status.favourites.where(account_id: accounts.select(:id)).where.not(id: emojis)
+  end
+
+  def render_accounts(scope)
     scope = scope.where(id: ...params[:max_id].to_i) if params[:max_id].present?
     limit = limit_param(DEFAULT_ACCOUNTS_LIMIT)
     rows = scope.order(id: :desc).includes(account: [:account_stat, :user]).limit(limit + 1).to_a
@@ -27,8 +41,6 @@ class Api::V1::Statuses::ReactionAccountsController < Api::V1::Statuses::BaseCon
       next_max_id: more ? rows.last.id.to_s : nil,
     }
   end
-
-  private
 
   def require_reactions_enabled!
     not_found unless Setting.nofan_reactions_enabled

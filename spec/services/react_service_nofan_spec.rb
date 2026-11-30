@@ -14,10 +14,11 @@ RSpec.describe ReactService do
     expect(LocalNotificationWorker.jobs.count { |j| j['args'].last == 'reaction' }).to eq(1)
   end
 
-  it 'enforces the local per-user quota' do
+  it 'replaces one response with the next selection' do
     described_class.new.call(user.account, status, '😂')
-    expect { described_class.new.call(user.account, status, '❤️') }.to raise_error(ActiveRecord::RecordInvalid)
-    expect(StatusReaction.where(account: user.account, status: status).count).to eq(1)
+    described_class.new.call(user.account, status, '👍')
+    expect(StatusReaction.where(account: user.account, status: status).pluck(:name)).to eq(['👍'])
+    expect(Favourite.where(account: user.account, status: status).count).to eq(1)
   end
 
   it 'rejects disabled features' do
@@ -66,10 +67,13 @@ RSpec.describe ReactService do
         described_class.new.call(user.account, remote_status, '😂')
         UnreactService.new.call(user.account, remote_status, '😂')
 
-        reaction, undo = outgoing_activities
+        replacement = ActivityPub::StatusInteractionDeliveryWorker.jobs.sole['args'].first.map { |payload| JSON.parse(payload) }
+        previous, reaction = replacement
+        undo = outgoing_activities.sole
+        expect(previous).to include('type' => 'Undo', 'object' => include('type' => 'Like'))
         expect(reaction).to include('type' => 'Like', 'content' => '😂')
         expect(undo).to include('type' => 'Undo', 'object' => include('id' => reaction['id'], 'type' => 'Like', 'content' => '😂'))
-        expect(user.account.favourited?(remote_status)).to be true
+        expect(user.account.favourited?(remote_status)).to be false
       end
     end
 

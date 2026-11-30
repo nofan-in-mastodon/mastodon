@@ -38,7 +38,7 @@ RSpec.describe ActivityPub::Activity::EmojiReact do
         let(:content) { '❤' }
 
         it 'creates a reaction from sender to status' do
-          expect(sender.reacted?(status, '❤️')).to be true
+          expect(sender.favourites.find_by!(status: status).status_reaction).to be_nil
         end
       end
 
@@ -46,7 +46,7 @@ RSpec.describe ActivityPub::Activity::EmojiReact do
         let(:content) { '❤️' }
 
         it 'creates a reaction from sender to status' do
-          expect(sender.reacted?(status, '❤️')).to be true
+          expect(sender.favourites.find_by!(status: status).status_reaction).to be_nil
         end
       end
 
