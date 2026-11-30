@@ -7,6 +7,33 @@ RSpec.describe 'Notifications' do
 
   let(:user) { Fabricate(:user, account_attributes: { username: 'alice' }) }
 
+  describe 'emoji reaction compatibility', :inline_jobs do
+    let(:status) { PostStatusService.new.call(user.account, text: 'Test') }
+
+    before do
+      Setting.nofan_reactions_enabled = true
+      ReactService.new.call(Fabricate(:account), status, '😂')
+    end
+
+    it 'returns the existing notification as a favourite to clients filtering for likes' do
+      get '/api/v1/notifications', headers: headers, params: { types: ['favourite'] }
+      expect(response).to have_http_status(200)
+      expect(response.parsed_body.sole).to include('type' => 'favourite', 'reaction' => { 'name' => '😂' })
+    end
+
+    it 'returns an emoji reaction when the client opts in' do
+      get '/api/v1/notifications', headers: headers, params: { supported_types: ['reaction'] }
+      expect(response).to have_http_status(200)
+      expect(response.parsed_body.sole).to include('type' => 'reaction', 'reaction' => { 'name' => '😂' })
+    end
+
+    it 'honors the legacy filter excluding likes' do
+      get '/api/v1/notifications', headers: headers, params: { exclude_types: ['favourite'] }
+      expect(response).to have_http_status(200)
+      expect(response.parsed_body).to be_empty
+    end
+  end
+
   describe 'GET /api/v1/notifications/unread_count', :inline_jobs do
     subject do
       get '/api/v1/notifications/unread_count', headers: headers, params: params

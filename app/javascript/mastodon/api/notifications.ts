@@ -20,7 +20,7 @@ export const apiFetchNotifications = async (
   const response = await api().request<ApiNotificationJSON[]>({
     method: 'GET',
     url: url ?? '/api/v1/notifications',
-    params,
+    params: { ...params, supported_types: ['reaction'] },
   });
 
   return {
@@ -39,7 +39,7 @@ export const apiFetchNotificationGroups = async (params?: {
   const response = await api().request<ApiNotificationGroupsResultJSON>({
     method: 'GET',
     url: '/api/v2/notifications',
-    params,
+    params: { ...params, supported_types: ['reaction'] },
   });
 
   const { statuses, accounts, notification_groups } = response.data;

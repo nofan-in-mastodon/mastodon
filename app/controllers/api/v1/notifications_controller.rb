@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Api::V1::NotificationsController < Api::BaseController
+  include Api::NotificationTypeCompatibility
+
   before_action -> { doorkeeper_authorize! :read, :'read:notifications' }, except: [:clear, :dismiss]
   before_action -> { doorkeeper_authorize! :write, :'write:notifications' }, only: [:clear, :dismiss]
   before_action :require_user!
@@ -16,7 +18,7 @@ class Api::V1::NotificationsController < Api::BaseController
       @relationships = StatusRelationshipsPresenter.new(target_statuses_from_notifications, current_user&.account_id)
     end
 
-    render json: @notifications, each_serializer: REST::NotificationSerializer, relationships: @relationships, supported_notification_types: params[:supported_types]
+    render json: @notifications, each_serializer: REST::NotificationSerializer, relationships: @relationships, supported_notification_types: supported_notification_types
   end
 
   def unread_count
@@ -29,7 +31,7 @@ class Api::V1::NotificationsController < Api::BaseController
 
   def show
     @notification = current_account.notifications.without_suspended.find(params[:id])
-    render json: @notification, serializer: REST::NotificationSerializer, supported_notification_types: params[:supported_types]
+    render json: @notification, serializer: REST::NotificationSerializer, supported_notification_types: supported_notification_types
   end
 
   def clear
@@ -57,8 +59,8 @@ class Api::V1::NotificationsController < Api::BaseController
 
   def browserable_account_notifications
     current_account.notifications.without_suspended.browserable(
-      types: Array(browserable_params[:types]),
-      exclude_types: Array(browserable_params[:exclude_types]),
+      types: compatible_notification_types(browserable_params[:types]),
+      exclude_types: compatible_notification_types(browserable_params[:exclude_types]),
       from_account_id: browserable_params[:account_id],
       include_filtered: truthy_param?(:include_filtered)
     )
