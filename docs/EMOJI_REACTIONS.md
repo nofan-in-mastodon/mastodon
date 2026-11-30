@@ -7,7 +7,7 @@ This branch is local only. Do not deploy or run migrations on production yet.
 
 `nofan_reactions_enabled` is false by default. Administration > Server settings > Appearance enables it.
 `MAX_REACTIONS` defaults to 1 distinct emoji per account/post; favorites are separate.
-User appearance preferences control visible reaction kinds (0 hides, default 6, maximum 30).
+The timeline shows six reaction kinds by default and keeps the viewer’s own reaction visible. The post detail shows all reaction kinds.
 
 The native nofan picker retains existing category preferences, cover icons, ordering, desktop drag scrolling and lazy image loading. Both legacy and redesigned main views and Beta views are adapted.
 

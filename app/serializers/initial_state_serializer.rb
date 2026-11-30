@@ -22,7 +22,6 @@ class InitialStateSerializer < ActiveModel::Serializer
       store[:quick_boosting]    = object_account_user.setting_quick_boosting
       store[:delete_modal]      = object_account_user.setting_delete_modal
       store[:default_content_type] = object_account_user.setting_default_content_type
-      store[:visible_reactions] = object_account_user.setting_visible_reactions
       store[:show_content_type_choice] = object_account_user.setting_show_content_type_choice
       store[:missing_alt_text_modal] = object_account_user.settings['web.missing_alt_text_modal']
       store[:auto_play_gif]     = object_account_user.setting_auto_play_gif
@@ -146,7 +145,6 @@ class InitialStateSerializer < ActiveModel::Serializer
       version: instance_presenter.version,
       reactions_enabled: Setting.nofan_reactions_enabled,
       max_reactions: StatusReactionValidator::LIMIT,
-      visible_reactions: 6,
       terms_of_service_enabled: TermsOfService.current.present?,
       local_live_feed_access: Setting.local_live_feed_access,
       remote_live_feed_access: Setting.remote_live_feed_access,
