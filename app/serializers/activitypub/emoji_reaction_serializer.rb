@@ -12,7 +12,8 @@ class ActivityPub::EmojiReactionSerializer < ActivityPub::Serializer
   end
 
   def type
-    'EmojiReact'
+    # wxw.moe consumes emoji reactions carried by Like activities.
+    object.status.account.domain == 'wxw.moe' ? 'Like' : 'EmojiReact'
   end
 
   def actor

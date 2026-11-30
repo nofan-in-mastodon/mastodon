@@ -207,6 +207,16 @@ RSpec.describe ActivityPub::Activity::Undo do
           subject.perform
           expect(sender.reacted?(status, '😂')).to be false
         end
+
+        context 'with a separate favourite' do
+          before { Fabricate(:favourite, account: sender, status: status) }
+
+          it 'removes only the reaction' do
+            subject.perform
+            expect(sender.reacted?(status, '😂')).to be false
+            expect(sender.favourited?(status)).to be true
+          end
+        end
       end
     end
 

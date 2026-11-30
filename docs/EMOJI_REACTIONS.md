@@ -13,7 +13,7 @@ The native nofan picker retains existing category preferences, cover icons, orde
 
 Backend changes include synchronous undo, per-actor quota locking, origin-aware unique identity, bulk aggregation, safe viewer-specific flags and optional notifications/mail. Announcement reactions retain their original serializer.
 
-Incoming EmojiReact and content-bearing Like reactions and corresponding Undo are supported. Outbound EmojiReact follows the PR implementation. Remote support varies; ordinary Mastodon clients need not display reactions. Foreign custom emoji reuse is limited to local posts.
+Incoming EmojiReact and content-bearing Like reactions and corresponding Undo are supported. Outbound reactions use EmojiReact by default. For wxw.moe, delivery uses Like with emoji content, and Undo references the same activity. The nofan favourite stays separate, while wxw.moe stores one combined favourite or reaction per account and post. Remote support varies; ordinary Mastodon clients need not display reactions. Foreign custom emoji reuse is limited to local posts.
 
 Updates reuse DistributionWorker with update=true and skip_notifications=true; no post-edit or mention notifications are generated. This performs follower fan-out, so large-account/high-reaction traffic needs workload measurement before release. Counts on remote posts reflect locally known reactions, not a guaranteed global total.
 
