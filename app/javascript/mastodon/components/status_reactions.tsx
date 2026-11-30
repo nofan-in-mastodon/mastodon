@@ -27,6 +27,8 @@ import {
 
 import './status_reactions.scss';
 
+const DEFAULT_VISIBLE_REACTIONS = 6;
+
 const Picker = lazy(() =>
   import('@/mastodon/features/emoji/emoji_picker').then(({ Picker }) => ({
     default: Picker,
@@ -67,13 +69,14 @@ const Reactions: React.FC<{ statusId: string; detailed?: boolean }> = ({
   )
     setOrder(names);
   const limit = initialState?.meta.max_reactions ?? 1;
-  const visible = initialState?.meta.visible_reactions ?? 6;
   const enabled = !!initialState?.meta.reactions_enabled;
   const ownCount = reactions.filter((r) => r.me).length;
   const shown =
-    detailed || expanded ? reactions : visibleReactionRows(reactions, visible);
+    detailed || expanded
+      ? reactions
+      : visibleReactionRows(reactions, DEFAULT_VISIBLE_REACTIONS);
 
-  if (!enabled || !status || visible === 0) return null;
+  if (!enabled || !status) return null;
 
   const change = async (name: string, remove = false) => {
     if (!me || inFlight.current) return;

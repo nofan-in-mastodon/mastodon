@@ -40,7 +40,6 @@ vi.mock('@/mastodon/initial_state', async (original) => ({
         return mocks.enabled;
       },
       max_reactions: 1,
-      visible_reactions: 6,
     },
   },
 }));
