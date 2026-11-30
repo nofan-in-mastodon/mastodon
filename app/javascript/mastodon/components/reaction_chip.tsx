@@ -113,7 +113,7 @@ export const ReactionChip = ({
   const scheduleHoverClose = () => {
     if (mode !== 'hover') return;
     cancelHoverClose();
-    // Give the pointer time to cross the gap between the count and the panel.
+    // Give the pointer time to cross the gap between the chip and the panel.
     closeTimer.current = setTimeout(() => {
       setMode((current) => (current === 'hover' ? null : current));
     }, 220);
@@ -149,6 +149,12 @@ export const ReactionChip = ({
       className={`nofan-reactions__chip${reaction.me ? ' nofan-reactions__chip--own' : ''}`}
       ref={setAnchor}
       data-wxw-emoji-preview='off'
+      onPointerEnter={(event) => {
+        if (event.pointerType !== 'mouse') return;
+        cancelHoverClose();
+        showAccounts('hover');
+      }}
+      onPointerLeave={scheduleHoverClose}
     >
       <button
         type='button'
@@ -157,13 +163,7 @@ export const ReactionChip = ({
         aria-label={`${reaction.name}: ${reaction.count}`}
         title={reaction.name}
         disabled={disabled}
-        onMouseEnter={() => {
-          handleMouseEnter();
-          if (mode === 'hover') {
-            cancelHoverClose();
-            setMode(null);
-          }
-        }}
+        onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         onClick={() => {
           setMode(null);
@@ -180,12 +180,6 @@ export const ReactionChip = ({
         ref={count}
         aria-label={`${title}: ${reaction.name} (${reaction.count})`}
         aria-expanded={open}
-        onPointerEnter={(event) => {
-          if (event.pointerType !== 'mouse') return;
-          cancelHoverClose();
-          showAccounts('hover');
-        }}
-        onPointerLeave={scheduleHoverClose}
         onClick={() => {
           cancelHoverClose();
           if (mode === 'click') setMode(null);
