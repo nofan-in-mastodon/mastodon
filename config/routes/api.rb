@@ -46,6 +46,8 @@ namespace :api, format: false do
 
         # foreign custom emojis are encoded as shortcode@domain.tld
         # the constraint prevents rails from interpreting the ".tld" as a filename extension
+        get '/reactions/:id/accounts', to: 'reaction_accounts#index', constraints: { id: %r{[^/]+} }
+        put '/react/:id', to: 'reactions#update', constraints: { id: %r{[^/]+} }
         post '/react/:id', to: 'reactions#create', constraints: { id: %r{[^/]+} }
         post '/unreact/:id', to: 'reactions#destroy', constraints: { id: %r{[^/]+} }
 

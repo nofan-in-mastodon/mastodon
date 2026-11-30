@@ -274,7 +274,10 @@ export const Status: React.FC<StatusProps> = ({
           {(variant === 'page' || (showActions && !isQuotedPost)) && (
             <footer className={classes.footer}>
               {showActions && !isQuotedPost && (
-                <StatusReactions statusId={status.id} />
+                <StatusReactions
+                  statusId={status.id}
+                  detailed={variant === 'page'}
+                />
               )}
               {showActions && !isQuotedPost && (
                 <StatusActionBar

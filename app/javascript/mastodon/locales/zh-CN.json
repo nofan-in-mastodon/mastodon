@@ -1554,5 +1554,10 @@
   "status.reaction_error": "回应更新失败，请重试。",
   "status.more_reactions": "显示全部回应",
   "notification.reaction": "{name} 对你的嘟文添加了表情回应",
-  "notification.reaction.name_and_others": "{name} 和其他 {count} 人对你的嘟文添加了表情回应"
+  "notification.reaction.name_and_others": "{name} 和其他 {count} 人对你的嘟文添加了表情回应",
+  "status.load_more_reactions": "加载更多",
+  "status.no_reaction_accounts": "暂无可显示的账号",
+  "status.quick_reactions": "快捷表情回应",
+  "status.reaction_accounts": "使用此表情回应的人",
+  "status.reaction_accounts_error": "加载失败，请关闭后重新打开重试。"
 }

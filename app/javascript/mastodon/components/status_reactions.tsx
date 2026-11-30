@@ -8,17 +8,22 @@ import type { EmojiData } from 'emoji-mart';
 /* eslint-disable react/jsx-no-bind -- Each reaction button captures its own emoji identity. */
 import { emojiUse } from '@/mastodon/actions/emojis';
 import { importFetchedStatus } from '@/mastodon/actions/importer';
-import { apiRequestPost } from '@/mastodon/api';
+import { changeSetting } from '@/mastodon/actions/settings';
+import { apiRequestPost, apiRequestPut } from '@/mastodon/api';
 import type { ApiStatusJSON } from '@/mastodon/api_types/statuses';
-import { Emoji } from '@/mastodon/components/emoji';
-import { CustomEmojiProvider } from '@/mastodon/components/emoji/context';
 import { Popover } from '@/mastodon/components/popover';
 import { useStatus } from '@/mastodon/hooks/useStatus';
 import { initialState, me } from '@/mastodon/initial_state';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
-import MoodIcon from '@/material-icons/400-24px/mood.svg?react';
+import AddIcon from '@/material-icons/400-24px/add.svg?react';
 
+import { ReactionChip, ReactionImage } from './reaction_chip';
 import { selectFrequentlyUsedEmoji } from './reaction_picker_preferences';
+import {
+  reactionTray,
+  stableReactionRows,
+  visibleReactionRows,
+} from './reaction_rows';
 
 import './status_reactions.scss';
 
@@ -28,27 +33,45 @@ const Picker = lazy(() =>
   })),
 );
 
-export const StatusReactions: React.FC<{ statusId: string }> = ({
-  statusId,
-}) => <Reactions key={statusId} statusId={statusId} />;
+export const StatusReactions: React.FC<{
+  statusId: string;
+  detailed?: boolean;
+}> = ({ statusId, detailed = false }) => (
+  <Reactions key={statusId} statusId={statusId} detailed={detailed} />
+);
 
-const Reactions: React.FC<{ statusId: string }> = ({ statusId }) => {
+const Reactions: React.FC<{ statusId: string; detailed?: boolean }> = ({
+  statusId,
+  detailed = false,
+}) => {
   const status = useStatus(statusId);
   const dispatch = useAppDispatch();
   const frequentlyUsedEmojis = useAppSelector(selectFrequentlyUsedEmoji);
+  const trayRaw = useAppSelector(
+    (state) => state.settings.get('nofanReactionTray') as string | undefined,
+  );
+  const tray = reactionTray(trayRaw);
   const intl = useIntl();
   const [target, setTarget] = useState<HTMLButtonElement | null>(null);
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const inFlight = useRef(false);
   const [error, setError] = useState<string | null>(null);
-  const reactions = [...(status?.reactions ?? [])].sort(
-    (a, b) => b.count - a.count,
-  );
+  const [order, setOrder] = useState<string[]>([]);
+  const [expanded, setExpanded] = useState(false);
+  const reactions = stableReactionRows(status?.reactions ?? [], order);
+  const names = reactions.map((row) => row.name);
+  if (
+    names.length !== order.length ||
+    names.some((name, i) => name !== order[i])
+  )
+    setOrder(names);
   const limit = initialState?.meta.max_reactions ?? 1;
   const visible = initialState?.meta.visible_reactions ?? 6;
   const enabled = !!initialState?.meta.reactions_enabled;
   const ownCount = reactions.filter((r) => r.me).length;
+  const shown =
+    detailed || expanded ? reactions : visibleReactionRows(reactions, visible);
 
   if (!enabled || !status || visible === 0) return null;
 
@@ -58,10 +81,29 @@ const Reactions: React.FC<{ statusId: string }> = ({ statusId }) => {
     setPending(true);
     setError(null);
     try {
-      const data = await apiRequestPost<ApiStatusJSON>(
+      const request =
+        remove || limit !== 1
+          ? apiRequestPost<ApiStatusJSON>
+          : apiRequestPut<ApiStatusJSON>;
+      const data = await request(
         `v1/statuses/${statusId}/${remove ? 'unreact' : 'react'}/${encodeURIComponent(name)}`,
       );
       if (data.id) dispatch(importFetchedStatus(data));
+      if (!remove) {
+        const selected = data.reactions?.find((row) => row.name === name);
+        if (selected)
+          dispatch(
+            changeSetting(
+              ['nofanReactionTray'],
+              JSON.stringify(
+                [selected, ...tray.filter((row) => row.name !== name)].slice(
+                  0,
+                  8,
+                ),
+              ),
+            ),
+          );
+      }
     } catch {
       setError(
         intl.formatMessage({
@@ -108,48 +150,27 @@ const Reactions: React.FC<{ statusId: string }> = ({ statusId }) => {
           defaultMessage: 'Emoji reactions',
         })}
       >
-        {reactions.slice(0, visible).map((reaction) => (
-          <button
-            type='button'
+        {shown.map((reaction) => (
+          <ReactionChip
             key={reaction.name}
-            className='nofan-reactions__item'
-            aria-pressed={!!reaction.me}
-            aria-label={`${reaction.name}: ${reaction.count}`}
-            disabled={!me || pending || (!reaction.me && ownCount >= limit)}
-            onClick={() => {
-              void change(reaction.name, !!reaction.me);
+            statusId={statusId}
+            reaction={reaction}
+            disabled={
+              !me ||
+              pending ||
+              (limit !== 1 && !reaction.me && ownCount >= limit)
+            }
+            change={(name, remove) => {
+              void change(name, remove);
             }}
-          >
-            <CustomEmojiProvider
-              emojis={
-                reaction.url
-                  ? [
-                      {
-                        shortcode: reaction.name.split('@')[0] ?? reaction.name,
-                        url: reaction.url,
-                        static_url: reaction.static_url ?? reaction.url,
-                      },
-                    ]
-                  : []
-              }
-            >
-              <Emoji
-                code={
-                  reaction.url
-                    ? `:${reaction.name.split('@')[0]}:`
-                    : reaction.name
-                }
-              />
-            </CustomEmojiProvider>
-            <span>{reaction.count}</span>
-          </button>
+          />
         ))}
         {me && (
           <button
             type='button'
             className='nofan-reactions__add'
             ref={setTarget}
-            disabled={pending || ownCount >= limit}
+            disabled={pending || (limit !== 1 && ownCount >= limit)}
             aria-expanded={open}
             aria-label={intl.formatMessage({
               id: 'status.react',
@@ -159,34 +180,23 @@ const Reactions: React.FC<{ statusId: string }> = ({ statusId }) => {
               setOpen(!open);
             }}
           >
-            <MoodIcon width={18} height={18} aria-hidden='true' />
+            <AddIcon width={18} height={18} aria-hidden='true' />
           </button>
         )}
       </div>
-      {reactions.length > visible && (
-        <details>
-          <summary>
-            <FormattedMessage
-              id='status.more_reactions'
-              defaultMessage='Show all reactions'
-            />
-          </summary>
-          <div className='nofan-reactions__items'>
-            {reactions.slice(visible).map((reaction) => (
-              <button
-                type='button'
-                key={reaction.name}
-                aria-pressed={!!reaction.me}
-                disabled={!me || pending || (!reaction.me && ownCount >= limit)}
-                onClick={() => {
-                  void change(reaction.name, !!reaction.me);
-                }}
-              >
-                {reaction.name} {reaction.count}
-              </button>
-            ))}
-          </div>
-        </details>
+      {!detailed && reactions.length > shown.length && (
+        <button
+          type='button'
+          className='nofan-reactions__more'
+          onClick={() => {
+            setExpanded(true);
+          }}
+        >
+          <FormattedMessage
+            id='status.more_reactions'
+            defaultMessage='Show all reactions'
+          />
+        </button>
       )}
       {error && <span role='alert'>{error}</span>}
       <Popover
@@ -208,6 +218,33 @@ const Reactions: React.FC<{ statusId: string }> = ({ statusId }) => {
               defaultMessage: 'Add emoji reaction',
             })}
           >
+            <div
+              className='nofan-reactions__tray'
+              role='group'
+              aria-label={intl.formatMessage({
+                id: 'status.quick_reactions',
+                defaultMessage: 'Quick reactions',
+              })}
+            >
+              {tray.map((row) => (
+                <button
+                  key={row.name}
+                  type='button'
+                  title={row.name}
+                  aria-label={row.name}
+                  aria-pressed={reactions.some(
+                    (reaction) => reaction.name === row.name && reaction.me,
+                  )}
+                  disabled={pending}
+                  onClick={() => {
+                    setOpen(false);
+                    void change(row.name, false);
+                  }}
+                >
+                  <ReactionImage reaction={row} />
+                </button>
+              ))}
+            </div>
             <Suspense fallback={<span role='status'>…</span>}>
               <Picker
                 i18n={{

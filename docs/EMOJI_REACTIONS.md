@@ -29,3 +29,19 @@ Local validation on 2026-11-29:
 
 Preview launch/stop scripts, test credentials location and screenshots are documented in:
 E:/codex-projects/operations/nofan-emoji-reactions-20261129/README.md
+
+
+## Local UX refinement (2026-11-29)
+
+UI patterns reviewed against wxw.moe's AGPL-3.0 reaction module:
+https://github.com/wxwmoe/mastodon/tree/main/modules/status_emoji_reactions
+
+Favourites remain independent, including their existing counts and API. With the default one-response quota, PUT `/api/v1/statuses/:status_id/react/:id` atomically changes the selected reaction. Existing POST retains additive/quota semantics. Failed replacement rolls back removal. An account row lock serializes replacements; the UI sends one write at a time.
+
+Reaction chips keep their existing order while counts update. Initial and newly arriving types use descending counts; the viewer's own response remains visible beyond the feed limit. Details show all types. Collapsed feed overflow expands with image rendering preserved.
+
+Click the emoji to add/remove, or the count to open paginated accounts. Hover is a transient preview; clicking pins the panel. Account lookup enforces original post visibility, read scope, and account exclusion rules. Escape/outside click dismisses the panel. No account list is fetched before the panel opens.
+
+The picker adds an eight-item quick tray. Successful selections, including local custom images, are remembered through the existing per-account web settings; malformed preferences fall back to defaults. Existing custom category covers, selection/order, drag scrolling and lazy loading remain unchanged. Both Unicode and custom reactions use existing emoji rendering rather than injected scripts. No CSP change or dependency/migration is required for this refinement.
+
+Local-only endpoints: main http://localhost:3217, beta http://localhost:3218. Production deployment is not part of this work. Real external instance interoperability and production-scale fan-out remain separate acceptance items.

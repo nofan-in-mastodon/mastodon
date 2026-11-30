@@ -1,5 +1,6 @@
 .nofan-reactions {
   margin-block: 8px;
+  min-inline-size: 0;
   font-size: 13px;
 
   &__items {
@@ -9,22 +10,43 @@
     align-items: center;
   }
 
-  button {
-    color: inherit;
-    background: transparent;
-    border: 1px solid currentcolor;
-    border-radius: 12px;
-    padding: 4px 8px;
-    min-height: 32px;
-    cursor: pointer;
+  &__chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    min-block-size: 36px;
+    border-radius: 6px;
+    background: color-mix(
+      in srgb,
+      var(--color-text-primary, #606070) 6%,
+      transparent
+    );
+    color: var(--color-text-primary, inherit);
   }
 
-  button[aria-pressed='true'] {
+  &__chip:hover,
+  &__chip:focus-within,
+  &__chip--own {
+    background: var(--color-bg-brand-softest, rgb(99 100 255 / 12%));
+  }
+
+  &__chip--own {
     color: var(--color-text-brand, #6364ff);
-    background: rgb(99 100 255 / 10%);
+  }
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: inherit;
+    padding: 4px 6px;
+    min-block-size: 36px;
+    font: inherit;
+    cursor: pointer;
   }
 
   button:disabled {
@@ -37,20 +59,175 @@
     outline-offset: 2px;
   }
 
+  &__item {
+    overflow: hidden;
+    min-inline-size: 30px;
+  }
+
+  &__count {
+    min-inline-size: 26px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  &__add:hover {
+    background: var(--color-bg-brand-softest, rgb(99 100 255 / 12%));
+  }
+
   .emojione {
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
+    margin: 0;
   }
 
-  &__picker {
-    max-width: calc(100vw - 16px);
+  img.emojione {
+    width: auto;
+    max-width: 80px;
+    object-fit: contain;
   }
 
-  details {
+  &__more {
     margin-block-start: 4px;
+    color: var(--color-text-brand, #6364ff);
+  }
+}
+
+.nofan-reactions__picker {
+  max-width: calc(100vw - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow: auto;
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  background: var(--color-bg-primary);
+  box-shadow: var(--dropdown-shadow);
+
+  .emoji-mart {
+    border: 0;
+  }
+}
+
+.nofan-reactions__tray {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 6px;
+  border-bottom: 1px solid var(--color-border-primary);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 6px;
+    padding: 5px;
+    min-width: 32px;
+    min-height: 36px;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
   }
 
-  summary {
+  button:hover,
+  button[aria-pressed='true'] {
+    background: var(--color-bg-brand-softest, rgb(99 100 255 / 12%));
+  }
+
+  button:focus-visible {
+    outline: 2px solid currentcolor;
+    outline-offset: -2px;
+  }
+
+  .emojione {
+    width: 24px;
+    height: 24px;
+    margin: 0;
+  }
+}
+
+.nofan-reactions__accounts {
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  box-sizing: border-box;
+  max-width: min(360px, calc(100vw - 16px));
+  max-height: min(360px, 50dvh);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  border: 1px solid var(--color-border-primary);
+  border-radius: 6px;
+  box-shadow: var(--dropdown-shadow);
+}
+
+.nofan-reactions__preview {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  min-width: 48px;
+  max-width: 112px;
+  overflow-wrap: anywhere;
+  font-size: 32px;
+
+  .emojione {
+    width: 48px;
+    height: 48px;
+    margin: 0;
+  }
+
+  img.emojione {
+    width: auto;
+    max-width: 112px;
+    max-height: 64px;
+    object-fit: contain;
+  }
+
+  small {
+    font-size: 11px;
+    line-height: 1.4;
+  }
+}
+
+.nofan-reactions__people {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+
+  a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: inherit;
+    overflow-wrap: anywhere;
+  }
+
+  img {
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  small {
+    display: block;
+    font-size: 11px;
+    color: var(--color-text-secondary);
+  }
+
+  button {
+    border: 0;
+    background: transparent;
+    color: var(--color-text-brand);
     cursor: pointer;
+    min-height: 32px;
+  }
+}
+@media (forced-colors: active) {
+  .nofan-reactions__chip {
+    border: 1px solid ButtonText;
+  }
+
+  .nofan-reactions__chip--own {
+    outline: 1px solid Highlight;
   }
 }
