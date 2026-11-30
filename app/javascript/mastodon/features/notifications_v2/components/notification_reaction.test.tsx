@@ -50,15 +50,20 @@ it('shows the custom emoji inline with the translated notification', () => {
   });
 
   expect(screen.getByText(/Alice 用.*回应了你的嘟文/)).toBeTruthy();
-  expect(
-    screen.getByRole('img', { name: ':cat:' }).getAttribute('src'),
-  ).toBe('https://media.example.com/cat.png');
+  expect(screen.getByRole('img', { name: ':cat:' }).getAttribute('src')).toBe(
+    'https://media.example.com/cat.png',
+  );
 });
 
 it('keeps the generic label when the server does not provide an emoji', () => {
   show(base);
 
-  expect(
-    screen.getByText('Alice 对你的嘟文添加了表情回应'),
-  ).toBeTruthy();
+  expect(screen.getByText('Alice 对你的嘟文添加了表情回应')).toBeTruthy();
+});
+
+it('shows just the count for a group, even if the response contains an emoji', () => {
+  show({ ...base, notifications_count: 2, reaction: { name: '😂' } });
+
+  expect(screen.getByText('Alice 和其他 1 人回应了你的嘟文')).toBeTruthy();
+  expect(screen.queryByText('😂')).toBeNull();
 });

@@ -6,7 +6,6 @@ module Notification::Groups
   # `set_group_key!` needs to be updated if this list changes
   GROUPABLE_NOTIFICATION_TYPES = %i(favourite reaction reblog follow admin.sign_up).freeze
   MAXIMUM_GROUP_SPAN_HOURS = 12
-  REACTION_GROUP_PREFIX = 'reaction-emoji-'
 
   included do
     scope :by_group_key, ->(group_key) { group_key&.start_with?('ungrouped-') ? where(id: group_key.delete_prefix('ungrouped-')) : where(group_key: group_key) }
@@ -16,11 +15,10 @@ module Notification::Groups
     return if filtered? || GROUPABLE_NOTIFICATION_TYPES.exclude?(type)
 
     type_prefix = case type
-                  when :favourite, :reblog
+                  when :favourite, :reaction
+                    ['favourite', target_status&.id].join('-')
+                  when :reblog
                     [type, target_status&.id].join('-')
-                  when :reaction
-                    emoji = Digest::SHA256.hexdigest([status_reaction.name, status_reaction.custom_emoji_id].join(':'))
-                    "#{REACTION_GROUP_PREFIX}#{target_status&.id}-#{emoji}"
                   when :follow, :'admin.sign_up'
                     type
                   else
