@@ -65,6 +65,47 @@
                    label_method: ->(emoji_style) { I18n.t("emoji_styles.#{emoji_style}", default: emoji_style) },
                    wrapper: :with_label,
                    required: false
+      - if Setting.nofan_reactions_enabled
+        .input.horizontal-options
+          = ff.input :'web.reaction_favourite_button',
+                     as: :radio_buttons,
+                     collection: user_settings_collection('web.reaction_favourite_button'),
+                     include_blank: false,
+                     label: t('nofan_reaction_preferences.favourite.label'),
+                     hint: t('nofan_reaction_preferences.favourite.hint'),
+                     label_method: ->(mode) { t("nofan_reaction_preferences.favourite.#{mode}") },
+                     wrapper: :with_label,
+                     required: false
+        .input.horizontal-options
+          = ff.input :'web.reaction_bar_visibility',
+                     as: :radio_buttons,
+                     collection: user_settings_collection('web.reaction_bar_visibility'),
+                     include_blank: false,
+                     label: t('nofan_reaction_preferences.visibility.label'),
+                     hint: t('nofan_reaction_preferences.visibility.hint'),
+                     label_method: ->(mode) { t("nofan_reaction_preferences.visibility.#{mode}") },
+                     wrapper: :with_label,
+                     required: false
+        .input.horizontal-options
+          = ff.input :'web.reaction_bar_order',
+                     as: :radio_buttons,
+                     collection: user_settings_collection('web.reaction_bar_order'),
+                     include_blank: false,
+                     label: t('nofan_reaction_preferences.order.label'),
+                     hint: t('nofan_reaction_preferences.order.hint'),
+                     label_method: ->(mode) { t("nofan_reaction_preferences.order.#{mode}") },
+                     wrapper: :with_label,
+                     required: false
+        .input.horizontal-options
+          = ff.input :'web.reaction_bar_merge',
+                     as: :radio_buttons,
+                     collection: user_settings_collection('web.reaction_bar_merge'),
+                     include_blank: false,
+                     label: t('nofan_reaction_preferences.merge.label'),
+                     hint: t('nofan_reaction_preferences.merge.hint'),
+                     label_method: ->(mode) { t("nofan_reaction_preferences.merge.#{mode}") },
+                     wrapper: :with_label,
+                     required: false
 
   - unless I18n.locale == :en
     .flash-message.translation-prompt
@@ -87,49 +128,6 @@
       = ff.input :'web.disable_hover_cards', wrapper: :with_label, label: I18n.t('simple_form.labels.defaults.setting_disable_hover_cards')
       = ff.input :'web.use_system_font', wrapper: :with_label, label: I18n.t('simple_form.labels.defaults.setting_system_font_ui')
       = ff.input :'web.use_system_scrollbars', wrapper: :with_label, label: I18n.t('simple_form.labels.defaults.setting_system_scrollbars_ui')
-
-    - if Setting.nofan_reactions_enabled
-      %h2= t 'nofan_reaction_preferences.title'
-
-      %fieldset.fields-group
-        %legend= t 'nofan_reaction_preferences.favourite.label'
-        .input.horizontal-options
-          = ff.input :'web.reaction_favourite_button',
-                     as: :radio_buttons,
-                     collection: %w(direct tray).map { |mode| [t("nofan_reaction_preferences.favourite.#{mode}"), mode] },
-                     label: false,
-                     hint: t('nofan_reaction_preferences.favourite.hint'),
-                     include_blank: false
-
-      %fieldset.fields-group
-        %legend= t 'nofan_reaction_preferences.visibility.label'
-        .input.horizontal-options
-          = ff.input :'web.reaction_bar_visibility',
-                     as: :radio_buttons,
-                     collection: %w(auto always never).map { |mode| [t("nofan_reaction_preferences.visibility.#{mode}"), mode] },
-                     label: false,
-                     hint: t('nofan_reaction_preferences.visibility.hint'),
-                     include_blank: false
-
-      %fieldset.fields-group
-        %legend= t 'nofan_reaction_preferences.order.label'
-        .input.horizontal-options
-          = ff.input :'web.reaction_bar_order',
-                     as: :radio_buttons,
-                     collection: %w(auto arrival count available).map { |mode| [t("nofan_reaction_preferences.order.#{mode}"), mode] },
-                     label: false,
-                     hint: t('nofan_reaction_preferences.order.hint'),
-                     include_blank: false
-
-      %fieldset.fields-group
-        %legend= t 'nofan_reaction_preferences.merge.label'
-        .input.horizontal-options
-          = ff.input :'web.reaction_bar_merge',
-                     as: :radio_buttons,
-                     collection: %w(auto always separate).map { |mode| [t("nofan_reaction_preferences.merge.#{mode}"), mode] },
-                     label: false,
-                     hint: t('nofan_reaction_preferences.merge.hint'),
-                     include_blank: false
 
     %h2= t 'appearance.discovery'
 

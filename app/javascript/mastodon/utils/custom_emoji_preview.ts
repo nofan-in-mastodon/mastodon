@@ -74,7 +74,8 @@ function getPreviewSource(target: EventTarget | null) {
   if (
     !(target instanceof HTMLImageElement) ||
     !target.classList.contains('custom-emoji') ||
-    target.closest('.emoji-mart') !== null
+    target.closest('.emoji-mart') !== null ||
+    target.closest('[data-wxw-emoji-preview="off"]') !== null
   ) {
     return null;
   }
