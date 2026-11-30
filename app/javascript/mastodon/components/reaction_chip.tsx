@@ -63,7 +63,11 @@ export const ReactionChip = ({
   const intl = useIntl();
   const { hovering, handleMouseEnter, handleMouseLeave } =
     useHovering(autoPlayGif);
-  const [open, setOpen] = useState(false);
+  const [mode, setMode] = useState<'hover' | 'click' | null>(null);
+  const open = mode !== null;
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
   const [page, setPage] = useState<AccountsPage | null>(null);
   const [error, setError] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -96,12 +100,30 @@ export const ReactionChip = ({
       active = false;
     };
   }, [open, path, reaction.merged]);
-  const showAccounts = () => {
+  useEffect(
+    () => () => {
+      clearTimeout(closeTimer.current);
+    },
+    [],
+  );
+
+  const cancelHoverClose = () => {
+    clearTimeout(closeTimer.current);
+  };
+  const scheduleHoverClose = () => {
+    if (mode !== 'hover') return;
+    cancelHoverClose();
+    // Give the pointer time to cross the gap between the count and the panel.
+    closeTimer.current = setTimeout(() => {
+      setMode((current) => (current === 'hover' ? null : current));
+    }, 220);
+  };
+  const showAccounts = (nextMode: 'hover' | 'click') => {
     if (open) return;
     setPage(null);
     setError(false);
     setLoading(true);
-    setOpen(true);
+    setMode(nextMode);
   };
   const more = async () => {
     if (!page?.next_max_id || loading) return;
@@ -127,8 +149,6 @@ export const ReactionChip = ({
       className={`nofan-reactions__chip${reaction.me ? ' nofan-reactions__chip--own' : ''}`}
       ref={setAnchor}
       data-wxw-emoji-preview='off'
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
     >
       <button
         type='button'
@@ -137,8 +157,16 @@ export const ReactionChip = ({
         aria-label={`${reaction.name}: ${reaction.count}`}
         title={reaction.name}
         disabled={disabled}
+        onMouseEnter={() => {
+          handleMouseEnter();
+          if (mode === 'hover') {
+            cancelHoverClose();
+            setMode(null);
+          }
+        }}
+        onMouseLeave={handleMouseLeave}
         onClick={() => {
-          setOpen(false);
+          setMode(null);
           change(reaction.ownName ?? reaction.name, !!reaction.me);
         }}
       >
@@ -152,9 +180,17 @@ export const ReactionChip = ({
         ref={count}
         aria-label={`${title}: ${reaction.name} (${reaction.count})`}
         aria-expanded={open}
+        onPointerEnter={(event) => {
+          if (event.pointerType !== 'mouse') return;
+          cancelHoverClose();
+          showAccounts('hover');
+        }}
+        onPointerLeave={scheduleHoverClose}
         onClick={() => {
-          if (open) setOpen(false);
-          else showAccounts();
+          cancelHoverClose();
+          if (mode === 'click') setMode(null);
+          else if (mode === 'hover') setMode('click');
+          else showAccounts('click');
         }}
       >
         {reaction.count}
@@ -165,9 +201,11 @@ export const ReactionChip = ({
         popoverElement={panel}
         placement='top-start'
         offset={4}
-        onClose={() => {
-          setOpen(false);
-          count.current?.focus();
+        onClose={(event) => {
+          cancelHoverClose();
+          setMode(null);
+          if (mode === 'click' && event instanceof KeyboardEvent)
+            count.current?.focus();
         }}
       >
         {({ props }) => (
@@ -177,6 +215,8 @@ export const ReactionChip = ({
             role='dialog'
             aria-label={title}
             className='nofan-reactions__accounts'
+            onPointerEnter={cancelHoverClose}
+            onPointerLeave={scheduleHoverClose}
             data-wxw-emoji-preview='off'
           >
             <div className='nofan-reactions__preview'>
