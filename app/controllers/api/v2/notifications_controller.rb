@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class Api::V2::NotificationsController < Api::BaseController
+  include Api::NotificationTypeCompatibility
+
   before_action -> { doorkeeper_authorize! :read, :'read:notifications' }, except: [:clear, :dismiss]
   before_action -> { doorkeeper_authorize! :write, :'write:notifications' }, only: [:clear, :dismiss]
   before_action :require_user!
@@ -33,7 +35,7 @@ class Api::V2::NotificationsController < Api::BaseController
         'app.notification_grouping.expand_accounts_param' => expand_accounts_param
       )
 
-      render json: @presenter, serializer: REST::DedupNotificationGroupSerializer, relationships: @relationships, expand_accounts: expand_accounts_param, supported_notification_types: params[:supported_types]
+      render json: @presenter, serializer: REST::DedupNotificationGroupSerializer, relationships: @relationships, expand_accounts: expand_accounts_param, supported_notification_types: supported_notification_types
     end
   end
 
@@ -41,14 +43,14 @@ class Api::V2::NotificationsController < Api::BaseController
     limit = limit_param(DEFAULT_NOTIFICATIONS_COUNT_LIMIT, MAX_NOTIFICATIONS_COUNT_LIMIT)
 
     with_read_replica do
-      render json: { count: browserable_account_notifications.paginate_groups_by_min_id(limit, min_id: notification_marker&.last_read_id, grouped_types: params[:grouped_types]).count }
+      render json: { count: browserable_account_notifications.paginate_groups_by_min_id(limit, min_id: notification_marker&.last_read_id, grouped_types: compatible_notification_types(params[:grouped_types])).count }
     end
   end
 
   def show
     @notification = current_account.notifications.without_suspended.by_group_key(params[:group_key]).take!
     presenter = GroupedNotificationsPresenter.new(NotificationGroup.from_notifications([@notification]))
-    render json: presenter, serializer: REST::DedupNotificationGroupSerializer, supported_notification_types: params[:supported_types]
+    render json: presenter, serializer: REST::DedupNotificationGroupSerializer, supported_notification_types: supported_notification_types
   end
 
   def clear
@@ -67,7 +69,7 @@ class Api::V2::NotificationsController < Api::BaseController
     MastodonOTELTracer.in_span('Api::V2::NotificationsController#load_notifications') do
       notifications = browserable_account_notifications.includes(from_account: [:account_stat, :user]).to_a_grouped_paginated_by_id(
         limit_param(DEFAULT_NOTIFICATIONS_LIMIT),
-        params.slice(:max_id, :since_id, :min_id, :grouped_types).permit(:max_id, :since_id, :min_id, grouped_types: [])
+        params.permit(:max_id, :since_id, :min_id).merge(grouped_types: compatible_notification_types(params[:grouped_types]))
       )
 
       Notification.preload_cache_collection_target_statuses(notifications) do |target_statuses|
@@ -93,7 +95,15 @@ class Api::V2::NotificationsController < Api::BaseController
         end
       end
 
-      NotificationGroup.from_notifications(@notifications, pagination_range: pagination_range, grouped_types: params[:grouped_types], visible_types: Notification.browserable_types(Array(browserable_params[:types]), Array(browserable_params[:exclude_types])))
+      NotificationGroup.from_notifications(
+        @notifications,
+        pagination_range: pagination_range,
+        grouped_types: compatible_notification_types(params[:grouped_types]),
+        visible_types: Notification.browserable_types(
+          compatible_notification_types(browserable_params[:types]),
+          compatible_notification_types(browserable_params[:exclude_types])
+        )
+      )
     end
   end
 
@@ -107,8 +117,8 @@ class Api::V2::NotificationsController < Api::BaseController
 
   def browserable_account_notifications
     current_account.notifications.without_suspended.browserable(
-      types: Array(browserable_params[:types]),
-      exclude_types: Array(browserable_params[:exclude_types]),
+      types: compatible_notification_types(browserable_params[:types]),
+      exclude_types: compatible_notification_types(browserable_params[:exclude_types]),
       include_filtered: truthy_param?(:include_filtered)
     )
   end

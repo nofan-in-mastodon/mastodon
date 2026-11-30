@@ -10,11 +10,12 @@ RSpec.describe REST::NotificationSerializer do
       options: {
         scope: current_user,
         scope_name: :current_user,
-        supported_notification_types: [],
+        supported_notification_types: supported_types,
       }
     )
   end
 
+  let(:supported_types) { [] }
   let(:current_user) { Fabricate(:user) }
   let(:notification) { Fabricate :notification }
 
@@ -31,8 +32,16 @@ RSpec.describe REST::NotificationSerializer do
     let(:reaction) { Fabricate(:status_reaction, name: '😂', custom_emoji: nil) }
     let(:notification) { Fabricate(:notification, type: :reaction, activity: reaction, account: current_user.account) }
 
-    it 'includes the emoji from this notification' do
-      expect(subject).to include('type' => 'reaction', 'reaction' => { 'name' => '😂' })
+    it 'defaults to a favourite while preserving the emoji metadata' do
+      expect(subject).to include('type' => 'favourite', 'reaction' => { 'name' => '😂' })
+    end
+
+    context 'when the client supports reactions' do
+      let(:supported_types) { ['reaction'] }
+
+      it 'exposes the reaction type and its emoji' do
+        expect(subject).to include('type' => 'reaction', 'reaction' => { 'name' => '😂' })
+      end
     end
   end
 
