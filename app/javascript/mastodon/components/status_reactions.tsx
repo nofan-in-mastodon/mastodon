@@ -17,7 +17,8 @@ import { initialState, me } from '@/mastodon/initial_state';
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 import AddIcon from '@/material-icons/400-24px/add.svg?react';
 
-import { ReactionChip, ReactionImage } from './reaction_chip';
+import { ReactionChip } from './reaction_chip';
+import { ReactionImage } from './reaction_image';
 import { selectFrequentlyUsedEmoji } from './reaction_picker_preferences';
 import {
   mergeReactionRows,

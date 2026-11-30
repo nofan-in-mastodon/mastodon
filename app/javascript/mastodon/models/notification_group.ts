@@ -1,3 +1,4 @@
+import type { ApiReactionEmojiJSON } from '@/mastodon/api_types/reactions';
 import type {
   ApiAccountRelationshipSeveranceEventJSON,
   ApiAccountWarningJSON,
@@ -39,7 +40,9 @@ interface BaseNotification<
 
 export type NotificationGroupFavourite =
   BaseNotificationWithStatus<'favourite'>;
-export type NotificationGroupReaction = BaseNotificationWithStatus<'reaction'>;
+export interface NotificationGroupReaction extends BaseNotificationWithStatus<'reaction'> {
+  reaction?: ApiReactionEmojiJSON | null;
+}
 export type NotificationGroupReblog = BaseNotificationWithStatus<'reblog'>;
 export type NotificationGroupStatus = BaseNotificationWithStatus<'status'>;
 export type NotificationGroupMention = BaseNotificationWithStatus<'mention'>;
@@ -230,8 +233,14 @@ export function createNotificationGroupFromNotificationJSON(
   };
 
   switch (notification.type) {
-    case 'favourite':
     case 'reaction':
+      return {
+        ...group,
+        type: notification.type,
+        statusId: notification.status?.id,
+        reaction: notification.reaction,
+      };
+    case 'favourite':
     case 'reblog':
     case 'status':
     case 'mention':

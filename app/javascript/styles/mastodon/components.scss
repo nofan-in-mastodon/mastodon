@@ -10794,7 +10794,8 @@ noscript {
     color: var(--color-text-brand);
   }
 
-  &--favourite &__icon {
+  &--favourite &__icon,
+  &--reaction &__icon {
     color: var(--color-text-favourite-highlight);
   }
 

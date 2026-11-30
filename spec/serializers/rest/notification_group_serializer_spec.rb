@@ -27,6 +27,30 @@ RSpec.describe REST::NotificationGroupSerializer do
     end
   end
 
+  context 'with a grouped reaction' do
+    let(:activity) { Fabricate(:status_reaction, name: '😂', custom_emoji: nil) }
+    let(:notification) { Fabricate(:notification, type: :reaction, activity: activity, account: current_user.account) }
+    let(:notification_group) { NotificationGroup.new(notification: notification, group_key: group_key, sample_accounts: [], notifications_count: 2) }
+
+    context 'when the group represents one emoji' do
+      let(:group_key) { notification.group_key }
+
+      before { notification.set_group_key! }
+
+      it 'includes the shared emoji' do
+        expect(subject).to include('reaction' => { 'name' => '😂' })
+      end
+    end
+
+    context 'when an older group may contain different emojis' do
+      let(:group_key) { 'reaction-100-200' }
+
+      it 'omits the emoji for the group label' do
+        expect(subject).to_not have_key('reaction')
+      end
+    end
+  end
+
   shared_examples 'with fallback notifications' do |type, fabricators|
     let(:activities) { fabricators.map { |fabricator| Fabricate(fabricator) } }
     let(:notifications) { activities.map { |activity| Fabricate(:notification, type:, activity:, account: current_user.account) } }

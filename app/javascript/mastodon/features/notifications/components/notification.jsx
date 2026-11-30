@@ -18,6 +18,7 @@ import PersonAddIcon from '@/material-icons/400-24px/person_add-fill.svg?react';
 import RepeatIcon from '@/material-icons/400-24px/repeat.svg?react';
 import StarIcon from '@/material-icons/400-24px/star-fill.svg?react';
 import { Account } from 'mastodon/components/account';
+import { ReactionImage } from '@/mastodon/components/reaction_image';
 import { LinkedDisplayName } from '@/mastodon/components/display_name';
 import { Icon }  from 'mastodon/components/icon';
 import { injectIntl } from '@/mastodon/components/intl';
@@ -33,6 +34,8 @@ import { RelationshipsSeveranceEvent } from './relationships_severance_event';
 import Report from './report';
 
 const messages = defineMessages({
+  reaction: { id: 'notification.reaction', defaultMessage: '{name} reacted to your status' },
+  reactionWithEmoji: { id: 'notification.reaction_with_emoji', defaultMessage: '{name} reacted to your post with {emoji}' },
   favourite: { id: 'notification.favourite', defaultMessage: '{name} favorited your post' },
   follow: { id: 'notification.follow', defaultMessage: '{name} followed you' },
   ownPoll: { id: 'notification.own_poll', defaultMessage: 'Your poll has ended' },
@@ -212,14 +215,17 @@ class Notification extends ImmutablePureComponent {
   renderReaction (notification, link) {
     const { intl, unread } = this.props;
 
+    const reaction = notification.get('reaction')?.toJS();
+    const message = reaction ? messages.reactionWithEmoji : messages.reaction;
+
     return (
       <Hotkeys handlers={this.getHandlers()}>
-        <div className={classNames('notification notification-reaction focusable', { unread })} tabIndex={0} aria-label={notificationForScreenReader(intl, intl.formatMessage(messages.favourite, { name: notification.getIn(['account', 'acct']) }), notification.get('created_at'))}>
+        <div className={classNames('notification notification-reaction focusable', { unread })} tabIndex={0} aria-label={notificationForScreenReader(intl, intl.formatMessage(message, { name: notification.getIn(['account', 'acct']), emoji: reaction?.name }), notification.get('created_at'))}>
           <div className='notification__message'>
             <Icon id='star' icon={StarIcon} className='star-icon' />
 
             <span title={notification.get('created_at')}>
-              <FormattedMessage id='notification.favourite' defaultMessage='{name} favorited your post' values={{ name: link }} />
+              <FormattedMessage {...message} values={{ name: link, emoji: reaction ? <ReactionImage reaction={reaction} /> : undefined }} />
             </span>
           </div>
 

@@ -1014,6 +1014,8 @@
   "notification.own_poll": "你的投票已经结束",
   "notification.poll": "你参与的一项投票已结束",
   "notification.quoted_update": "{name} 编辑了一条你之前引用过的嘟文",
+  "notification.reaction_with_emoji": "{name} 用 {emoji} 回应了你的嘟文",
+  "notification.reaction_with_emoji.name_and_others": "{name} 和其他 {count} 人用 {emoji} 回应了你的嘟文",
   "notification.reblog": "{name} 转发了你的嘟文",
   "notification.reblog.name_and_others_with_link": "{name} 和 <a>{count, plural, other {另外 # 人}}</a> 转嘟了你的嘟文",
   "notification.relationships_severance_event": "与 {name} 的联系已断开",

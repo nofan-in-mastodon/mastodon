@@ -1,5 +1,5 @@
+import type { ApiReactionEmojiJSON } from '@/mastodon/api_types/reactions';
 // See app/serializers/rest/notification_group_serializer.rb
-
 import type { AccountWarningAction } from 'mastodon/models/notification_group';
 
 import type { ApiAccountJSON } from './accounts';
@@ -73,11 +73,13 @@ export interface BaseNotificationGroupJSON {
 interface NotificationGroupWithStatusJSON extends BaseNotificationGroupJSON {
   type: NotificationWithStatusType;
   status_id: string | null;
+  reaction?: ApiReactionEmojiJSON | null;
 }
 
 interface NotificationWithStatusJSON extends BaseNotificationJSON {
   type: NotificationWithStatusType;
   status: ApiStatusJSON | null;
+  reaction?: ApiReactionEmojiJSON | null;
 }
 
 interface ReportNotificationGroupJSON extends BaseNotificationGroupJSON {
