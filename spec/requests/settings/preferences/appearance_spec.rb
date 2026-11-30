@@ -47,6 +47,7 @@ RSpec.describe 'Settings Preferences Appearance' do
     get settings_preferences_appearance_path
     expect(response).to have_http_status(200)
     expect(response.body).to include('Reaction bar visibility', 'Reaction order')
+    expect(user.settings['web.reaction_bar_visibility']).to eq('auto')
 
     put settings_preferences_appearance_path, params: { user: { settings_attributes: { 'web.reaction_bar_visibility' => 'never', 'web.reaction_bar_order' => 'count' } } }
     expect(response).to redirect_to(settings_preferences_appearance_path)
