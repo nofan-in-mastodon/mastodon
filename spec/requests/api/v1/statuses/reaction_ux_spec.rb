@@ -1,0 +1,99 @@
+# frozen_string_literal: true
+
+require 'rails_helper'
+
+RSpec.describe 'Reaction UX endpoints', :inline_jobs do
+  let(:user) { Fabricate(:user) }
+  let(:status) { Fabricate(:status) }
+  let(:token) { Fabricate(:accessible_access_token, resource_owner_id: user.id, scopes: 'read:accounts write:favourites') }
+  let(:headers) { { 'Authorization' => "Bearer #{token.token}" } }
+
+  before { Setting.nofan_reactions_enabled = true }
+
+  def choose(name)
+    put "/api/v1/statuses/#{status.id}/react/#{CGI.escape(name)}", headers: headers
+  end
+
+  def accounts(name, params = {})
+    get "/api/v1/statuses/#{status.id}/reactions/#{CGI.escape(name)}/accounts", headers: headers, params: params
+  end
+
+  it 'replaces a response while leaving a favourite and its count intact' do
+    FavouriteService.new.call(user.account, status)
+    ReactService.new.call(user.account, status, '😂')
+    count = status.reload.favourites_count
+    choose('❤️')
+    expect(response).to have_http_status(200)
+    expect(user.account.status_reactions.where(status: status).pluck(:name)).to eq(['❤️'])
+    expect(user.account.favourites.where(status: status)).to exist
+    expect(status.reload.favourites_count).to eq(count)
+    expect(response.parsed_body['reactions']).to contain_exactly(include('name' => '❤️', 'me' => true))
+  end
+
+  it 'rolls back removal if the replacement is invalid' do
+    ReactService.new.call(user.account, status, '😂')
+    choose('not_an_emoji')
+    expect(response).to have_http_status(422)
+    expect(user.account.status_reactions.where(status: status).pluck(:name)).to eq(['😂'])
+  end
+
+  it 'makes repeated selections idempotent' do
+    2.times { choose('😂') }
+    expect(response).to have_http_status(200)
+    expect(user.account.status_reactions.where(status: status).count).to eq(1)
+  end
+
+  it 'does not allow an unauthorized private post to be replaced or listed' do
+    status.update!(visibility: :private)
+    choose('😂')
+    expect(response).to have_http_status(404)
+    accounts('😂')
+    expect(response).to have_http_status(404)
+  end
+
+  it 'rejects all new endpoints when the administrator disables reactions' do
+    Setting.nofan_reactions_enabled = false
+    choose('😂')
+    expect(response).to have_http_status(404)
+    accounts('😂')
+    expect(response).to have_http_status(404)
+  end
+
+  it 'does not let a read token change reactions' do
+    token.update!(scopes: 'read:accounts')
+    choose('😂')
+    expect(response).to have_http_status(403)
+  end
+
+  it 'does not let a write token read accounts' do
+    token.update!(scopes: 'write:favourites')
+    accounts('😂')
+    expect(response).to have_http_status(403)
+  end
+
+  it 'paginates without duplicates and only returns users of the requested emoji' do
+    actors = Array.new(3) { Fabricate(:account) }
+    actors.each { |actor| ReactService.new.call(actor, status, '😂') }
+    ReactService.new.call(Fabricate(:account), status, '❤️')
+    accounts('😂', limit: 2)
+    expect(response).to have_http_status(200)
+    first = response.parsed_body
+    expect(first['accounts'].length).to eq(2)
+    expect(first['next_max_id']).to be_present
+    accounts('😂', limit: 2, max_id: first['next_max_id'])
+    last = response.parsed_body
+    expect(last['next_max_id']).to be_nil
+    expect((first['accounts'] + last['accounts']).pluck('id')).to match_array(actors.map { |a| a.id.to_s })
+  end
+
+  it 'filters suspended and blocked accounts from the list' do
+    blocked = Fabricate(:account)
+    suspended = Fabricate(:account)
+    [blocked, suspended, user.account].each { |actor| ReactService.new.call(actor, status, '😂') }
+    user.account.block!(blocked)
+    suspended.update!(suspended_at: Time.current)
+    accounts('😂')
+    expect(response).to have_http_status(200)
+    expect(response.parsed_body['accounts'].pluck('id')).to eq([user.account_id.to_s])
+  end
+end

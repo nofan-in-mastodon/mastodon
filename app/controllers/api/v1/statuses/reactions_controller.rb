@@ -11,6 +11,11 @@ class Api::V1::Statuses::ReactionsController < Api::V1::Statuses::BaseController
     render json: @status, serializer: REST::StatusSerializer
   end
 
+  def update
+    ReactService.new.call(current_account, @status, params[:id], replace: true)
+    render json: @status, serializer: REST::StatusSerializer
+  end
+
   def destroy
     name, domain = Emoji.normalize(params[:id].to_s).split('@', 2)
     emoji = CustomEmoji.find_by(shortcode: name, domain: domain)

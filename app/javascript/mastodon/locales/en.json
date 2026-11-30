@@ -1472,5 +1472,10 @@
   "status.reaction_error": "Could not update your reaction. Please try again.",
   "status.more_reactions": "Show all reactions",
   "notification.reaction": "{name} reacted to your post",
-  "notification.reaction.name_and_others": "{name} and {count, plural, one {# other} other {# others}} reacted to your post"
+  "notification.reaction.name_and_others": "{name} and {count, plural, one {# other} other {# others}} reacted to your post",
+  "status.load_more_reactions": "Load more",
+  "status.no_reaction_accounts": "No accounts to display",
+  "status.quick_reactions": "Quick reactions",
+  "status.reaction_accounts": "People who reacted",
+  "status.reaction_accounts_error": "Could not load accounts. Close and reopen to retry."
 }

@@ -13,6 +13,8 @@ import { StatusReactions } from '../status_reactions';
 
 const mocks = vi.hoisted(() => ({
   post: vi.fn(),
+  put: vi.fn(),
+  get: vi.fn(),
   dispatch: vi.fn(),
   enabled: true,
   status: { id: '10', reactions: [{ name: '😂', count: 2, me: false }] },
@@ -20,6 +22,8 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/mastodon/api', async (original) => ({
   ...(await original<object>()),
   apiRequestPost: mocks.post,
+  apiRequestPut: mocks.put,
+  apiRequestGet: mocks.get,
 }));
 vi.mock('@/mastodon/hooks/useStatus', () => ({
   useStatus: () => mocks.status,
@@ -83,6 +87,8 @@ beforeEach(() => {
   mocks.enabled = true;
   mocks.status = { id: '10', reactions: [{ name: '😂', count: 2, me: false }] };
   mocks.post.mockReset().mockResolvedValue({ id: '10', reactions: [] });
+  mocks.put.mockReset().mockResolvedValue({ id: '10', reactions: [] });
+  mocks.get.mockReset().mockResolvedValue({ accounts: [], next_max_id: null });
   mocks.dispatch.mockReset();
 });
 afterEach(() => {
@@ -98,9 +104,7 @@ it('adds a reaction through the native API and imports the server response', asy
   render(<StatusReactions statusId='10' />);
   fireEvent.click(screen.getByRole('button', { name: '😂: 2' }));
   await waitFor(() => {
-    expect(mocks.post).toHaveBeenCalledWith(
-      'v1/statuses/10/react/%F0%9F%98%82',
-    );
+    expect(mocks.put).toHaveBeenCalledWith('v1/statuses/10/react/%F0%9F%98%82');
   });
   await waitFor(() => {
     expect(mocks.dispatch).toHaveBeenCalled();
@@ -124,7 +128,7 @@ it('removes its own reaction and prevents duplicate clicks in flight', () => {
   );
 });
 it('retains the displayed count when the server rejects a request', async () => {
-  mocks.post.mockRejectedValue(new Error('quota'));
+  mocks.put.mockRejectedValue(new Error('quota'));
   render(<StatusReactions statusId='10' />);
   fireEvent.click(screen.getByRole('button', { name: '😂: 2' }));
   await waitFor(() => {
@@ -133,7 +137,7 @@ it('retains the displayed count when the server rejects a request', async () => 
   expect(screen.getByRole('button', { name: '😂: 2' })).toBeTruthy();
   expect(mocks.dispatch).not.toHaveBeenCalled();
 });
-it('disables adding another type at the quota while allowing removal', () => {
+it('keeps the picker enabled at the quota to allow a replacement', () => {
   const reaction = mocks.status.reactions[0];
   if (reaction) reaction.me = true;
   render(<StatusReactions statusId='10' />);
@@ -141,7 +145,7 @@ it('disables adding another type at the quota while allowing removal', () => {
     screen.getByRole<HTMLButtonElement>('button', {
       name: 'Add emoji reaction',
     }).disabled,
-  ).toBe(true);
+  ).toBe(false);
   expect(
     screen.getByRole<HTMLButtonElement>('button', { name: '😂: 2' }).disabled,
   ).toBe(false);
@@ -156,7 +160,7 @@ it('selects an emoji from the existing picker and submits the actual reaction', 
   const pick = await screen.findByText('pick heart');
   fireEvent.click(pick);
   await waitFor(() => {
-    expect(mocks.post).toHaveBeenCalledWith(
+    expect(mocks.put).toHaveBeenCalledWith(
       'v1/statuses/10/react/%E2%9D%A4%EF%B8%8F',
     );
   });
@@ -171,7 +175,7 @@ it('uses the shortcode when a custom emoji has an empty native field', async () 
   fireEvent.click(screen.getByRole('button', { name: 'Add emoji reaction' }));
   fireEvent.click(await screen.findByText('pick localcat'));
   await waitFor(() => {
-    expect(mocks.post).toHaveBeenCalledWith('v1/statuses/10/react/localcat');
+    expect(mocks.put).toHaveBeenCalledWith('v1/statuses/10/react/localcat');
   });
   style.remove();
 });
@@ -189,4 +193,40 @@ it('allows Escape from the picker to close the popover', async () => {
     expect(screen.queryByText('pick heart')).toBeNull();
   });
   style.remove();
+});
+
+it('loads the selected emoji accounts when the count is clicked', async () => {
+  render(<StatusReactions statusId='10' />);
+  fireEvent.click(
+    screen.getByRole('button', { name: 'People who reacted: 😂 (2)' }),
+  );
+  await waitFor(() => {
+    expect(mocks.get).toHaveBeenCalledWith(
+      'v1/statuses/10/reactions/%F0%9F%98%82/accounts',
+    );
+  });
+  expect(mocks.post).not.toHaveBeenCalled();
+  expect(mocks.put).not.toHaveBeenCalled();
+});
+
+it('pins the hovered account preview when the count is clicked', async () => {
+  render(<StatusReactions statusId='10' />);
+  const counter = screen.getByRole('button', {
+    name: 'People who reacted: 😂 (2)',
+  });
+  const chip = counter.parentElement;
+  if (!chip) throw new Error('Expected the counter inside its chip');
+  fireEvent.mouseEnter(chip);
+  await waitFor(() => {
+    expect(mocks.get).toHaveBeenCalledTimes(1);
+  });
+  fireEvent.click(counter);
+  fireEvent.mouseLeave(chip, {
+    relatedTarget: document.body,
+  });
+  await new Promise((resolve) => {
+    setTimeout(resolve, 250);
+  });
+  expect(counter.getAttribute('aria-expanded')).toBe('true');
+  expect(mocks.get).toHaveBeenCalledTimes(1);
 });

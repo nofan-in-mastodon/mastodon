@@ -541,7 +541,9 @@ export const DetailedStatus: React.FC<{
           </div>
         </div>
 
-        {showReactions && <StatusReactions statusId={status.get('id')} />}
+        {showReactions && (
+          <StatusReactions statusId={status.get('id')} detailed />
+        )}
       </div>
     </div>
   );
