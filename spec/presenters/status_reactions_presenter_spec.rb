@@ -10,16 +10,17 @@ RSpec.describe StatusReactionsPresenter do
     status = Fabricate(:status)
     a = Fabricate(:custom_emoji, shortcode: 'cat', domain: 'a.example')
     b = Fabricate(:custom_emoji, shortcode: 'cat', domain: 'b.example')
-    [a, b].each { |emoji| StatusReaction.create!(account: actor, status: status, name: 'cat', custom_emoji: emoji) }
+    Fabricate(:status_reaction, account: actor, status: status, name: 'cat', custom_emoji: a)
+    Fabricate(:status_reaction, status: status, name: 'cat', custom_emoji: b)
     reactions = described_class.map([status.id], actor.id).fetch(status.id)
     expect(reactions.map(&:custom_emoji)).to contain_exactly(a, b)
-    expect(reactions.map(&:me)).to eq([true, true])
+    expect(reactions.map(&:me)).to eq([true, false])
   end
 
   it 'keeps viewer state separate and never includes another viewer as me' do
     actor = Fabricate(:account)
     status = Fabricate(:status)
-    StatusReaction.create!(account: actor, status: status, name: '😂')
+    Fabricate(:status_reaction, account: actor, status: status, name: '😂', custom_emoji: nil)
     expect(described_class.map([status.id], nil).fetch(status.id).first.me).to be false
     expect(described_class.map([status.id], actor.id).fetch(status.id).first.me).to be true
   end

@@ -6,14 +6,14 @@ https://github.com/glitch-soc/mastodon/pull/2462
 This branch is local only. Do not deploy or run migrations on production yet.
 
 `nofan_reactions_enabled` is false by default. Administration > Server settings > Appearance enables it.
-`MAX_REACTIONS` defaults to 1 distinct emoji per account/post; favorites are separate.
-The timeline shows six reaction kinds by default and keeps the viewer’s own reaction visible. The post detail shows all reaction kinds.
+Each account has one interaction per post. A Mastodon favourite stores the interaction and an optional StatusReaction stores a selected emoji.
+The timeline shows six reaction kinds by default and keeps the viewer’s own reaction visible. An ordinary like is the default heart reaction. The post detail shows all reaction kinds.
 
 The native nofan picker retains existing category preferences, cover icons, ordering, desktop drag scrolling and lazy image loading. Both legacy and redesigned main views and Beta views are adapted.
 
 Backend changes include synchronous undo, per-actor quota locking, origin-aware unique identity, bulk aggregation, safe viewer-specific flags and optional notifications/mail. Announcement reactions retain their original serializer.
 
-Incoming EmojiReact and content-bearing Like reactions and corresponding Undo are supported. Outbound reactions use EmojiReact by default. For wxw.moe, delivery uses Like with emoji content, and Undo references the same activity. The nofan favourite stays separate, while wxw.moe stores one combined favourite or reaction per account and post. Remote support varies; ordinary Mastodon clients need not display reactions. Foreign custom emoji reuse is limited to local posts.
+Incoming EmojiReact and content-bearing Like reactions and corresponding Undo are supported. Outbound reactions use EmojiReact by default. For wxw.moe, delivery uses Like with emoji content, and Undo references the same activity. Both sites treat the ordinary heart and a selected emoji as one interaction per account and post. Remote support varies; ordinary Mastodon clients need not display reactions. Foreign custom emoji reuse is limited to local posts.
 
 Updates reuse DistributionWorker with update=true and skip_notifications=true; no post-edit or mention notifications are generated. This performs follower fan-out, so large-account/high-reaction traffic needs workload measurement before release. Counts on remote posts reflect locally known reactions, not a guaranteed global total.
 
@@ -36,7 +36,7 @@ E:/codex-projects/operations/nofan-emoji-reactions-20261129/README.md
 UI patterns reviewed against wxw.moe's AGPL-3.0 reaction module:
 https://github.com/wxwmoe/mastodon/tree/main/modules/status_emoji_reactions
 
-Favourites remain independent, including their existing counts and API. With the default one-response quota, PUT `/api/v1/statuses/:status_id/react/:id` atomically changes the selected reaction. Existing POST retains additive/quota semantics. Failed replacement rolls back removal. An account row lock serializes replacements; the UI sends one write at a time.
+Both POST and PUT `/api/v1/statuses/:status_id/react/:id` set the one interaction atomically. A heart selects the existing Mastodon favourite representation. The original favourites endpoint is idempotent when an interaction exists, and unfavourite removes the current interaction. A failed replacement keeps the previous selection.
 
 Reaction chips keep their existing order while counts update. Initial and newly arriving types use descending counts; the viewer's own response remains visible beyond the feed limit. Details show all types. Collapsed feed overflow expands with image rendering preserved.
 

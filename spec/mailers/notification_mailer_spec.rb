@@ -124,7 +124,7 @@ RSpec.describe NotificationMailer do
   end
 
   describe 'reaction' do
-    let(:reaction) { StatusReaction.create!(account: sender, status: own_status, name: '😂') }
+    let(:reaction) { Fabricate(:status_reaction, account: sender, status: own_status, name: '😂', custom_emoji: nil) }
     let(:notification) { Notification.create!(account: receiver.account, activity: reaction) }
     let(:mail) { prepared_mailer_for(own_status.account).reaction }
 

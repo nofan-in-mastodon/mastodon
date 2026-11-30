@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -638,6 +638,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
     t.datetime "created_at", precision: nil, null: false
     t.bigint "status_id", null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.string "federation_uri"
     t.index ["account_id", "id"], name: "index_favourites_on_account_id_and_id"
     t.index ["account_id", "status_id"], name: "index_favourites_on_account_id_and_status_id", unique: true
     t.index ["status_id"], name: "index_favourites_on_status_id"
@@ -1327,9 +1328,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
     t.bigint "custom_emoji_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "favourite_id"
     t.index "account_id, status_id, name, COALESCE(custom_emoji_id, (0)::bigint)", name: "index_status_reactions_identity", unique: true
     t.index ["account_id"], name: "index_status_reactions_on_account_id"
     t.index ["custom_emoji_id"], name: "index_status_reactions_on_custom_emoji_id"
+    t.index ["favourite_id"], name: "index_status_reactions_on_favourite_id", unique: true
     t.index ["status_id"], name: "index_status_reactions_on_status_id"
   end
 
@@ -1771,6 +1774,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_29_000000) do
   add_foreign_key "status_pins", "statuses", on_delete: :cascade
   add_foreign_key "status_reactions", "accounts", on_delete: :cascade
   add_foreign_key "status_reactions", "custom_emojis", on_delete: :cascade
+  add_foreign_key "status_reactions", "favourites", on_delete: :cascade
   add_foreign_key "status_reactions", "statuses", on_delete: :cascade
   add_foreign_key "status_stats", "statuses", on_delete: :cascade
   add_foreign_key "status_trends", "accounts", on_delete: :cascade

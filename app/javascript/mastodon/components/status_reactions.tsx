@@ -29,6 +29,7 @@ import {
 import './status_reactions.scss';
 
 const DEFAULT_VISIBLE_REACTIONS = 6;
+const DEFAULT_REACTION = '❤️';
 
 const Picker = lazy(() =>
   import('@/mastodon/features/emoji/emoji_picker').then(({ Picker }) => ({
@@ -106,9 +107,10 @@ const Reactions: React.FC<{
     names.some((name, i) => name !== order[i])
   )
     setOrder(names);
-  const limit = initialState?.meta.max_reactions ?? 1;
   const enabled = !!initialState?.meta.reactions_enabled;
-  const ownCount = rawReactions.filter((r) => r.me).length;
+  const ownDefault =
+    status?.favourited &&
+    !rawReactions.some((row) => row.me && row.name !== DEFAULT_REACTION);
   const shown =
     detailed || expanded
       ? reactions
@@ -121,7 +123,7 @@ const Reactions: React.FC<{
     (!favouriteControl &&
       !detailed &&
       visibility === 'auto' &&
-      reactions.length === 0)
+      !reactions.some((row) => row.name !== DEFAULT_REACTION))
   )
     return favouriteControl ?? null;
 
@@ -131,10 +133,9 @@ const Reactions: React.FC<{
     setPending(true);
     setError(null);
     try {
-      const request =
-        remove || limit !== 1
-          ? apiRequestPost<ApiStatusJSON>
-          : apiRequestPut<ApiStatusJSON>;
+      const request = remove
+        ? apiRequestPost<ApiStatusJSON>
+        : apiRequestPut<ApiStatusJSON>;
       const data = await request(
         `v1/statuses/${statusId}/${remove ? 'unreact' : 'react'}/${encodeURIComponent(name)}`,
       );
@@ -272,10 +273,10 @@ const Reactions: React.FC<{
                 onClick={(event) => {
                   event.stopPropagation();
                   setOpen(false);
-                  favouriteControl.props.onClick?.(event);
+                  void change(DEFAULT_REACTION, ownDefault);
                 }}
               >
-                {status.favourited ? (
+                {ownDefault ? (
                   <FormattedMessage
                     id='status.remove_favourite'
                     defaultMessage='Remove from favorites'
@@ -348,11 +349,7 @@ const Reactions: React.FC<{
             key={reaction.name}
             statusId={statusId}
             reaction={reaction}
-            disabled={
-              !me ||
-              pending ||
-              (limit !== 1 && !reaction.me && ownCount >= limit)
-            }
+            disabled={!me || pending}
             change={(name, remove) => {
               void change(name, remove);
             }}
@@ -363,7 +360,7 @@ const Reactions: React.FC<{
             type='button'
             className='nofan-reactions__add'
             ref={setTarget}
-            disabled={pending || (limit !== 1 && ownCount >= limit)}
+            disabled={pending}
             aria-expanded={open}
             aria-label={intl.formatMessage({
               id: 'status.react',

@@ -13,6 +13,12 @@ class Api::V1::Statuses::FavouritesController < Api::V1::Statuses::BaseControlle
   def destroy
     fav = current_account.favourites.find_by(status_id: params[:status_id])
 
+    if fav && Setting.nofan_reactions_enabled
+      @status = fav.status
+      UnfavouriteService.new.call(current_account, @status)
+      return render json: @status.reload, serializer: REST::StatusSerializer
+    end
+
     if fav
       @status = fav.status
       count = [@status.favourites_count - 1, 0].max

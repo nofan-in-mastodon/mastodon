@@ -208,12 +208,12 @@ RSpec.describe ActivityPub::Activity::Undo do
           expect(sender.reacted?(status, '😂')).to be false
         end
 
-        context 'with a separate favourite' do
-          before { Fabricate(:favourite, account: sender, status: status) }
+        context 'when a newer selection has already arrived' do
+          before { sender.favourites.find_by!(status: status).update!(federation_uri: 'newer') }
 
-          it 'removes only the reaction' do
+          it 'does not remove the current interaction' do
             subject.perform
-            expect(sender.reacted?(status, '😂')).to be false
+            expect(sender.reacted?(status, '😂')).to be true
             expect(sender.favourited?(status)).to be true
           end
         end

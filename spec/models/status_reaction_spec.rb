@@ -11,11 +11,11 @@ RSpec.describe StatusReaction do
     expect(described_class.where(id: reaction.id)).to_not exist
   end
 
-  it 'does not change the existing favourite count' do
+  it 'counts an emoji response as one interaction' do
     status = Fabricate(:status)
     original = status.favourites_count
     Fabricate(:status_reaction, status: status, custom_emoji: nil)
-    expect(status.reload.favourites_count).to eq(original)
+    expect(status.reload.favourites_count).to eq(original + 1)
   end
 
   it 'removes associated notifications when a custom emoji is deleted' do

@@ -8,25 +8,19 @@ class Api::V1::Statuses::ReactionsController < Api::V1::Statuses::BaseController
 
   def create
     ReactService.new.call(current_account, @status, params[:id])
-    render json: @status, serializer: REST::StatusSerializer
+    render json: @status.reload, serializer: REST::StatusSerializer
   end
 
-  def update
-    ReactService.new.call(current_account, @status, params[:id], replace: true)
-    render json: @status, serializer: REST::StatusSerializer
-  end
+  alias update create
 
   def destroy
-    name, domain = Emoji.normalize(params[:id].to_s).split('@', 2)
-    emoji = CustomEmoji.find_by(shortcode: name, domain: domain)
-    reaction = current_account.status_reactions.find_by(status_id: params[:status_id], name: name, custom_emoji: emoji)
-    @status = reaction&.status || Status.find(params[:status_id])
-    UnreactService.new.call(current_account, @status, params[:id]) if reaction
+    @status = Status.find(params[:status_id]).proper
+    removed = UnreactService.new.call(current_account, @status, params[:id])
     unless StatusPolicy.new(current_account, @status).show?
-      return reaction ? head(204) : not_found
+      return removed ? head(204) : not_found
     end
 
-    render json: @status, serializer: REST::StatusSerializer
+    render json: @status.reload, serializer: REST::StatusSerializer
   rescue ActiveRecord::RecordNotFound
     not_found
   end

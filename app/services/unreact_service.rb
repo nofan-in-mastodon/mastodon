@@ -1,27 +1,20 @@
 # frozen_string_literal: true
 
 class UnreactService < BaseService
-  include Payloadable
-
   def call(account, status, emoji)
-    name, domain = Emoji.normalize(emoji.to_s).split('@')
-    custom_emoji = CustomEmoji.find_by(shortcode: name, domain: domain)
-    reaction = StatusReaction.find_by(account: account, status: status, name: name, custom_emoji: custom_emoji)
-    return if reaction.nil?
+    name, domain = Emoji.normalize(emoji.to_s).split('@', 2)
+    account.with_lock do
+      favourite = Favourite.find_by(account: account, status: status.proper)
+      reaction = favourite&.status_reaction
+      if name == StatusReactionValidator::DEFAULT && domain.nil?
+        return if reaction
+      else
+        return unless reaction && reaction.name == name && reaction.custom_emoji&.domain == domain
+      end
+      return unless favourite
 
-    reaction.destroy!
-    create_notification(reaction) if !status.account.local? && status.account.activitypub?
-    reaction
-  end
-
-  private
-
-  def create_notification(reaction)
-    status = reaction.status
-    ActivityPub::DeliveryWorker.perform_async(build_json(reaction), reaction.account_id, status.account.inbox_url)
-  end
-
-  def build_json(reaction)
-    serialize_payload(reaction, ActivityPub::UndoEmojiReactionSerializer).to_json
+      UnfavouriteService.new.remove(favourite)
+      reaction || favourite
+    end
   end
 end
