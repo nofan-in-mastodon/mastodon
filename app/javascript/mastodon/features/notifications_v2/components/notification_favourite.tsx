@@ -8,6 +8,7 @@ import { useAppSelector } from 'mastodon/store';
 
 import type { LabelRenderer } from './notification_group_with_status';
 import { NotificationGroupWithStatus } from './notification_group_with_status';
+import { createReactionLabelRenderer } from './notification_reaction';
 
 const labelRenderer: LabelRenderer = (displayedName, total, seeMoreHref) => {
   if (total === 1)
@@ -61,6 +62,8 @@ const privateLabelRenderer: LabelRenderer = (
   );
 };
 
+const reactionLabelRenderer = createReactionLabelRenderer(undefined);
+
 export const NotificationFavourite: React.FC<{
   notification: NotificationGroupFavourite;
   unread: boolean;
@@ -85,7 +88,13 @@ export const NotificationFavourite: React.FC<{
       statusId={notification.statusId}
       timestamp={notification.latest_page_notification_at}
       count={notification.notifications_count}
-      labelRenderer={isPrivateMention ? privateLabelRenderer : labelRenderer}
+      labelRenderer={
+        notification.has_reactions
+          ? reactionLabelRenderer
+          : isPrivateMention
+            ? privateLabelRenderer
+            : labelRenderer
+      }
       labelSeeMoreHref={
         statusAccount ? `/@${statusAccount}/${statusId}/favourites` : undefined
       }

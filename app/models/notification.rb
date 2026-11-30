@@ -183,19 +183,23 @@ class Notification < ApplicationRecord
 
   class << self
     def browserable(types: [], exclude_types: [], from_account_id: nil, include_filtered: false)
-      requested_types = if types.empty?
-                          TYPES
-                        else
-                          types.map(&:to_sym) & TYPES
-                        end
-
-      requested_types -= exclude_types.map(&:to_sym)
+      requested_types = browserable_types(types, exclude_types)
 
       all.tap do |scope|
         scope.merge!(where(filtered: false)) unless include_filtered || from_account_id.present?
         scope.merge!(where(from_account_id: from_account_id)) if from_account_id.present?
         scope.merge!(where(type: requested_types)) unless requested_types.size == TYPES.size
       end
+    end
+
+    def browserable_types(types, exclude_types)
+      requested_types = if types.empty?
+                          TYPES
+                        else
+                          types.map(&:to_sym) & TYPES
+                        end
+
+      requested_types - exclude_types.map(&:to_sym)
     end
 
     def preload_cache_collection_target_statuses(notifications, &_block)

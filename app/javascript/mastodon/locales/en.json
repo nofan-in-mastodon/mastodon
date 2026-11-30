@@ -989,7 +989,6 @@
   "notification.poll": "A poll you voted in has ended",
   "notification.quoted_update": "{name} edited a post you have quoted",
   "notification.reaction_with_emoji": "{name} reacted to your post with {emoji}",
-  "notification.reaction_with_emoji.name_and_others": "{name} and {count, plural, one {# other} other {# others}} reacted to your post with {emoji}",
   "notification.reblog": "{name} boosted your post",
   "notification.reblog.name_and_others_with_link": "{name} and <a>{count, plural, one {# other} other {# others}}</a> boosted your post",
   "notification.relationships_severance_event": "Lost connections with {name}",

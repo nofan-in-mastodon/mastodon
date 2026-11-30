@@ -9,25 +9,20 @@ import type { NotificationGroupReaction } from 'mastodon/models/notification_gro
 import type { LabelRenderer } from './notification_group_with_status';
 import { NotificationGroupWithStatus } from './notification_group_with_status';
 
-const createLabelRenderer =
+export const createReactionLabelRenderer =
   (reaction: NotificationGroupReaction['reaction']): LabelRenderer =>
   (displayedName, total) => {
-    if (reaction) {
-      const emoji = <ReactionImage reaction={reaction} />;
-      return total === 1 ? (
+    if (total === 1 && reaction)
+      return (
         <FormattedMessage
           id='notification.reaction_with_emoji'
           defaultMessage='{name} reacted to your post with {emoji}'
-          values={{ name: displayedName, emoji }}
-        />
-      ) : (
-        <FormattedMessage
-          id='notification.reaction_with_emoji.name_and_others'
-          defaultMessage='{name} and {count, plural, one {# other} other {# others}} reacted to your post with {emoji}'
-          values={{ name: displayedName, count: total - 1, emoji }}
+          values={{
+            name: displayedName,
+            emoji: <ReactionImage reaction={reaction} />,
+          }}
         />
       );
-    }
 
     if (total === 1)
       return (
@@ -55,7 +50,7 @@ export const NotificationReaction: React.FC<{
   unread: boolean;
 }> = ({ notification, unread }) => {
   const labelRenderer = useMemo(
-    () => createLabelRenderer(notification.reaction),
+    () => createReactionLabelRenderer(notification.reaction),
     [notification.reaction],
   );
 

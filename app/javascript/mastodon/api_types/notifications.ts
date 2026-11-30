@@ -66,6 +66,7 @@ export interface BaseNotificationGroupJSON {
   sample_account_ids: string[];
   latest_page_notification_at: string; // FIXME: This will only be present if the notification group is returned in a paginated list, not requested directly
   most_recent_notification_id: string;
+  has_reactions?: boolean;
   page_min_id?: string;
   page_max_id?: string;
 }

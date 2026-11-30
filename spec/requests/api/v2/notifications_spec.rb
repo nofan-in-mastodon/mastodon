@@ -5,7 +5,34 @@ require 'rails_helper'
 RSpec.describe 'Notifications' do
   include_context 'with API authentication', oauth_scopes: 'read:notifications write:notifications'
 
-  let(:user)    { Fabricate(:user, account_attributes: { username: 'alice' }) }
+  let(:user) { Fabricate(:user, account_attributes: { username: 'alice' }) }
+
+  describe 'grouping likes and emoji reactions', :inline_jobs do
+    let(:status) { PostStatusService.new.call(user.account, text: 'Test') }
+
+    before do
+      Setting.nofan_reactions_enabled = true
+      ReactService.new.call(Fabricate(:account), status, '😂')
+      FavouriteService.new.call(Fabricate(:account), status)
+    end
+
+    it 'groups both notifications and reports that the group includes a reaction' do
+      get '/api/v2/notifications', headers: headers
+      expect(response).to have_http_status(200)
+      group = response.parsed_body['notification_groups'].sole
+      expect(group).to include('type' => 'favourite', 'has_reactions' => true, 'notifications_count' => 2)
+      expect(group['sample_account_ids'].size).to eq(2)
+      expect(group).to_not have_key('reaction')
+    end
+
+    it 'shows the actual emoji when the type filter leaves one responder' do
+      get '/api/v2/notifications', headers: headers, params: { types: ['reaction'] }
+      expect(response).to have_http_status(200)
+      group = response.parsed_body['notification_groups'].sole
+      expect(group).to include('type' => 'reaction', 'notifications_count' => 1, 'reaction' => { 'name' => '😂' })
+      expect(group['sample_account_ids'].size).to eq(1)
+    end
+  end
 
   describe 'GET /api/v2/notifications/unread_count', :inline_jobs do
     subject do

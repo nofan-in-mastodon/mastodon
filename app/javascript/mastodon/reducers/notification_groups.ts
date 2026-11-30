@@ -231,6 +231,20 @@ function processNewNotification(
     if (
       existingGroup &&
       existingGroup.type !== 'gap' &&
+      notification.group_key.startsWith('favourite-') &&
+      existingGroup.notifications_count === 1 &&
+      existingGroup.sampleAccountIds.includes(notification.account.id) &&
+      compareId(notification.id, existingGroup.most_recent_notification_id) > 0
+    ) {
+      groups.splice(existingGroupIndex, 1);
+      mergeGapsAround(groups, existingGroupIndex);
+      groups.unshift(createNotificationGroupFromNotificationJSON(notification));
+      return;
+    }
+
+    if (
+      existingGroup &&
+      existingGroup.type !== 'gap' &&
       !existingGroup.sampleAccountIds.includes(notification.account.id) // This can happen for example if you like, then unlike, then like again the same post
     ) {
       // Update the existing group
@@ -244,6 +258,7 @@ function processNewNotification(
       existingGroup.page_max_id = notification.id;
       existingGroup.latest_page_notification_at = notification.created_at;
       existingGroup.notifications_count += 1;
+      if (notification.type === 'reaction') existingGroup.has_reactions = true;
 
       groups.splice(existingGroupIndex, 1);
       mergeGapsAround(groups, existingGroupIndex);
@@ -535,11 +550,26 @@ export const notificationGroupsReducer = createReducer<NotificationGroupsState>(
               const existingGroup = state.groups[existingGroupIndex];
               if (existingGroup && existingGroup.type !== 'gap') {
                 if (group.partial) {
+                  const sharedInteraction =
+                    group.group_key.startsWith('favourite-');
+                  const previousAccounts = existingGroup.sampleAccountIds;
+                  const overlap = sharedInteraction
+                    ? group.sampleAccountIds.filter((id) =>
+                        previousAccounts.includes(id),
+                      ).length
+                    : 0;
                   group.notifications_count +=
-                    existingGroup.notifications_count;
-                  group.sampleAccountIds = group.sampleAccountIds
-                    .concat(existingGroup.sampleAccountIds)
-                    .slice(0, NOTIFICATIONS_GROUP_MAX_AVATARS);
+                    existingGroup.notifications_count - overlap;
+                  if (
+                    group.notifications_count > 1 &&
+                    existingGroup.has_reactions
+                  )
+                    group.has_reactions = true;
+                  const accounts =
+                    group.sampleAccountIds.concat(previousAccounts);
+                  group.sampleAccountIds = (
+                    sharedInteraction ? [...new Set(accounts)] : accounts
+                  ).slice(0, NOTIFICATIONS_GROUP_MAX_AVATARS);
                 }
                 state.groups.splice(existingGroupIndex, 1);
               }

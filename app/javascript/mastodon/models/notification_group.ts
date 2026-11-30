@@ -239,6 +239,7 @@ export function createNotificationGroupFromNotificationJSON(
         type: notification.type,
         statusId: notification.status?.id,
         reaction: notification.reaction,
+        has_reactions: true,
       };
     case 'favourite':
     case 'reblog':
