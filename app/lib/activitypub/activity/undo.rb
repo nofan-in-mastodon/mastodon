@@ -109,40 +109,31 @@ class ActivityPub::Activity::Undo < ActivityPub::Activity
 
     return if status.nil? || !status.account.local?
 
-    if @account.favourited?(status)
-      favourite = status.favourites.where(account: @account).first
-      favourite&.destroy
-    elsif @object['content'].present? || @object['_misskey_reaction'].present?
-      undo_emoji_react
-    else
-      delete_later!(object_uri)
-    end
+    return if undo_emoji_react(status, embedded: true)
+
+    favourite = status.favourites.find_by(account: @account)
+    favourite ? favourite.destroy : delete_later!(object_uri)
   end
 
-  def undo_emoji_react
+  def undo_emoji_react(status = status_from_uri(target_uri), embedded: false)
     content = @object['content'] || @object['_misskey_reaction']
-    return unless content.is_a?(String)
+    return false unless content.is_a?(String) && content.bytesize <= 512
 
     name = Emoji.normalize(content)
-    return if name.nil?
-
-    status = status_from_uri(target_uri)
-
-    return if status.nil? || !status.account.local?
+    return false if name.nil? || status.nil? || !status.account.local?
 
     if CUSTOM_EMOJI_REGEX.match?(name)
       name = name.delete(':')
       custom_emoji = process_emoji_tags(name, @object['tag'])
 
-      return if custom_emoji.nil?
+      return false if custom_emoji.nil?
     end
 
-    if @account.reacted?(status, name, custom_emoji)
-      reaction = status.status_reactions.find_by(account: @account, name: name, custom_emoji: custom_emoji)
-      reaction&.destroy
-    else
-      delete_later!(object_uri)
-    end
+    reaction = status.status_reactions.find_by(account: @account, name: name, custom_emoji: custom_emoji)
+    return false if embedded && reaction.nil? && !Setting.nofan_reactions_enabled
+
+    reaction ? reaction.destroy : delete_later!(object_uri)
+    true
   end
 
   def undo_block

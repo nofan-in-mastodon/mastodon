@@ -51,6 +51,39 @@ RSpec.describe ReactService do
     expect(Rails.cache.read("fan-out/#{status.id}")).to be_nil
   end
 
+  context 'with a remote post' do
+    let(:remote_status) { Fabricate(:status, account: Fabricate(:account, domain: domain, protocol: :activitypub, inbox_url: "https://#{domain}/inbox")) }
+
+    def outgoing_activities
+      ActivityPub::DeliveryWorker.jobs.map { |job| JSON.parse(job['args'].first) }
+    end
+
+    context 'when the post is on wxw.moe' do
+      let(:domain) { 'wxw.moe' }
+
+      it 'uses a Like with emoji content and undoes that exact activity' do
+        Fabricate(:favourite, account: user.account, status: remote_status)
+        described_class.new.call(user.account, remote_status, '😂')
+        UnreactService.new.call(user.account, remote_status, '😂')
+
+        reaction, undo = outgoing_activities
+        expect(reaction).to include('type' => 'Like', 'content' => '😂')
+        expect(undo).to include('type' => 'Undo', 'object' => include('id' => reaction['id'], 'type' => 'Like', 'content' => '😂'))
+        expect(user.account.favourited?(remote_status)).to be true
+      end
+    end
+
+    context 'when the post is on another instance' do
+      let(:domain) { 'example.com' }
+
+      it 'continues delivering EmojiReact' do
+        described_class.new.call(user.account, remote_status, '😂')
+
+        expect(outgoing_activities.sole).to include('type' => 'EmojiReact', 'content' => '😂')
+      end
+    end
+  end
+
   it 'removes the reaction synchronously and normalizes variation selectors' do
     described_class.new.call(user.account, status, '❤')
     UnreactService.new.call(user.account, status, '❤')
