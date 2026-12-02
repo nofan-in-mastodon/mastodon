@@ -5,7 +5,7 @@ import { defineMessages, useIntl } from 'react-intl';
 import { TextAaIcon } from '@phosphor-icons/react';
 
 import { changeComposeContentType } from '@/mastodon/actions/compose';
-import { Button } from '@/mastodon/components/button';
+import { Button, IconButton } from '@/mastodon/components/button';
 import {
   Menu,
   MenuItemRadio,
@@ -31,7 +31,9 @@ const formats = [
   { value: 'text/html', label: messages.html },
 ] as const;
 
-export const ComposeContentType: React.FC = () => {
+export const ComposeContentType: React.FC<{ iconOnly?: boolean }> = ({
+  iconOnly,
+}) => {
   const intl = useIntl();
   const dispatch = useAppDispatch();
   const contentType = useAppSelector(
@@ -51,14 +53,20 @@ export const ComposeContentType: React.FC = () => {
 
   return (
     <Menu>
-      <MenuTrigger
-        as={Button}
-        size='sm'
-        leadingIcon={TextAaIcon}
-        aria-label={intl.formatMessage(messages.change)}
-      >
-        {intl.formatMessage(selected.label)}
-      </MenuTrigger>
+      {iconOnly ? (
+        <MenuTrigger as={IconButton} size='sm' icon={TextAaIcon}>
+          {intl.formatMessage(messages.change)}
+        </MenuTrigger>
+      ) : (
+        <MenuTrigger
+          as={Button}
+          size='sm'
+          leadingIcon={TextAaIcon}
+          aria-label={intl.formatMessage(messages.change)}
+        >
+          {intl.formatMessage(selected.label)}
+        </MenuTrigger>
+      )}
       <MenuList placement='bottom-end' strategy='fixed'>
         {formats.map((format) => (
           <MenuItemRadio

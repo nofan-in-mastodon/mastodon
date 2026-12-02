@@ -12,7 +12,7 @@ import {
 } from '@phosphor-icons/react';
 
 import { Button, IconButton } from '@/mastodon/components/button';
-import { IconLogo } from '@/mastodon/components/logo';
+import { IconLogo, WordmarkLogo } from '@/mastodon/components/logo';
 import { useIdentity } from '@/mastodon/identity_context';
 import { customAppIcon, domain, title, isXUi } from '@/mastodon/initial_state';
 import { openNewComposer } from '@/mastodon/reducers/slices/composer';
@@ -27,10 +27,11 @@ import { MiniNav } from './mini_nav';
 export const NavigationHeader: React.FC<{
   siteName?: string;
   multiColumn?: boolean;
+  classic?: boolean;
   isStuck: boolean;
   mode: 'slide-out' | 'static';
   onToggleCollapsed?: () => void;
-}> = ({ siteName, multiColumn, isStuck, mode, onToggleCollapsed }) => {
+}> = ({ siteName, multiColumn, classic, isStuck, mode, onToggleCollapsed }) => {
   const { signedIn } = useIdentity();
   const dispatch = useAppDispatch();
 
@@ -40,10 +41,14 @@ export const NavigationHeader: React.FC<{
   }, [dispatch]);
 
   return (
-    <header className={classes.root} data-stuck={isStuck}>
+    <header
+      className={classes.root}
+      data-stuck={isStuck}
+      data-classic={classic || undefined}
+    >
       <div className={classes.logoLockupWrapper}>
-        <LogoLockup siteName={siteName} />
-        {signedIn && mode === 'static' && !isXUi && (
+        <LogoLockup siteName={siteName} classic={classic} />
+        {signedIn && mode === 'static' && !isXUi && !classic && (
           <IconButton
             icon={multiColumn ? CaretLineLeftIcon : CaretLineRightIcon}
             size='sm'
@@ -59,7 +64,7 @@ export const NavigationHeader: React.FC<{
         )}
       </div>
 
-      {signedIn && mode === 'static' && !isXUi && (
+      {signedIn && mode === 'static' && !isXUi && !classic && (
         <>
           <MiniNav />
 
@@ -82,17 +87,23 @@ export const NavigationHeader: React.FC<{
 export const LogoLockup: React.FC<{
   siteName?: string;
   className?: string;
-}> = ({ siteName, className }) => {
-  if (isXUi) {
+  classic?: boolean;
+}> = ({ siteName, className, classic }) => {
+  if (isXUi || classic) {
     return (
       <Link
         to='/home'
-        className={classNames(classes.xBrand, className)}
+        className={classNames(
+          classic ? classes.classicBrand : classes.xBrand,
+          className,
+        )}
         id={getNavigationSkipLinkId()}
         aria-label={siteName ?? title ?? domain ?? 'Mastodon'}
         title={siteName ?? title ?? domain}
       >
-        {customAppIcon ? (
+        {classic ? (
+          <WordmarkLogo />
+        ) : customAppIcon ? (
           <img src={customAppIcon} alt='' />
         ) : (
           <IconLogo role='presentation' />

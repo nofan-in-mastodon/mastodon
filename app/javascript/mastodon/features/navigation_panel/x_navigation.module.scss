@@ -23,6 +23,40 @@
     height: 44px;
   }
 
+  &[data-classic='true'] {
+    padding: 0;
+    background: transparent;
+
+    .list {
+      gap: 0;
+
+      > [role='separator'] {
+        margin-block: var(--space-2);
+        border-block-start: 1px solid var(--color-border-primary);
+      }
+
+      > li > a {
+        width: 100%;
+        min-height: 48px;
+        justify-content: start;
+        padding: 8px 12px;
+        border-radius: var(--column-panel-radius);
+        font-size: 16px;
+        line-height: 24px;
+        gap: 12px;
+
+        &[aria-current='page'] {
+          color: var(--classic-accent);
+          background: transparent;
+        }
+      }
+    }
+
+    .footer {
+      margin-top: 0;
+    }
+  }
+
   &[data-mode='slide-out'] {
     padding: 12px 16px;
     border-radius: 0;

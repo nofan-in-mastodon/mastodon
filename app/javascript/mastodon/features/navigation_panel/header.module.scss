@@ -9,6 +9,12 @@
   margin-bottom: var(--space-2);
   background: var(--navigation-background-color);
 
+  &[data-classic='true'] {
+    padding: 0;
+    margin-block-end: 12px;
+    background: var(--color-bg-primary);
+  }
+
   &::after {
     @include mixins.scroll-gradient(top, var(--navigation-background-color));
 
@@ -86,6 +92,20 @@
     margin-inline-end: var(--space-half);
     vertical-align: middle;
     color: inherit;
+  }
+}
+
+.classicBrand {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  min-height: 48px;
+  padding-inline: 12px;
+  color: var(--color-text-primary);
+
+  svg {
+    width: 120px;
+    height: auto;
   }
 }
 

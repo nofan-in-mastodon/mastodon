@@ -1,9 +1,17 @@
 import type React from 'react';
-import { useCallback, useEffect, useId } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
+
+import { FormattedMessage } from 'react-intl';
 
 import classNames from 'classnames';
 
-import { insertEmojiCompose } from '@/mastodon/actions/compose';
+import { WarningIcon } from '@phosphor-icons/react';
+
+import {
+  changeComposeSpoilerText,
+  insertEmojiCompose,
+} from '@/mastodon/actions/compose';
+import { IconButton } from '@/mastodon/components/button';
 import type { OnEmojiPick } from '@/mastodon/components/emoji/picker';
 import { normalizeKey } from '@/mastodon/components/hotkeys/utils';
 import {
@@ -21,7 +29,10 @@ import { ComposeFormHeader } from './components/header';
 import { ComposeHints } from './components/hints';
 import { LanguageButton } from './components/language';
 import { ComposeReply } from './components/reply';
-import { selectComposePrivacy } from './components/selectors';
+import {
+  selectComposePrivacy,
+  selectComposeSensitive,
+} from './components/selectors';
 import { ComposeSensitiveField } from './components/sensitive';
 import { ComposeSettingsMenu } from './components/settings';
 import { ComposeTextarea } from './components/textarea';
@@ -31,6 +42,7 @@ import classes from './styles.module.scss';
 interface ComposeFormProps {
   autoFocus?: boolean;
   headless?: boolean;
+  embedded?: boolean;
   className?: string;
   noMinimize?: boolean;
   redirectOnSuccess?: boolean;
@@ -41,16 +53,28 @@ export const ComposeForm: React.FC<
 > = ({
   autoFocus,
   headless,
+  embedded,
   className,
   noMinimize,
   redirectOnSuccess,
   ...props
 }) => {
   const visibility = useAppSelector(selectComposePrivacy);
+  const { sensitiveText } = useAppSelector(selectComposeSensitive);
+  const [warningOpen, setWarningOpen] = useState(false);
+  const showWarning = warningOpen || !!sensitiveText;
+  const dispatch = useAppDispatch();
+  const toggleWarning = useCallback(() => {
+    if (showWarning) {
+      dispatch(changeComposeSpoilerText(''));
+    }
+    setWarningOpen(!showWarning);
+  }, [dispatch, showWarning]);
 
   const { onEmojiPick, onSubmit } = useComposeHandlers({
     redirectOnSuccess,
     headless,
+    embedded,
   });
 
   const titleId = useId();
@@ -59,25 +83,35 @@ export const ComposeForm: React.FC<
   return (
     <form
       {...props}
-      role='dialog'
+      role={embedded ? 'form' : 'dialog'}
       onSubmit={onSubmit}
-      aria-labelledby={titleId}
+      aria-labelledby={!headless && !embedded ? titleId : undefined}
       className={classNames(
         className,
         classes.root,
         headless && classes.headless,
+        embedded && classes.embedded,
         visibility === 'direct' && classes.background,
       )}
     >
-      {!headless && <ComposeFormHeader id={titleId} noMinimize={noMinimize} />}
+      {!headless && !embedded && (
+        <ComposeFormHeader id={titleId} noMinimize={noMinimize} />
+      )}
 
       <div className={classes.toolbar}>
-        <ComposeVisibility className={classes.flexGrowWrap} />
+        <ComposeVisibility
+          className={embedded ? undefined : classes.flexGrowWrap}
+          embedded={embedded}
+        />
 
-        <LanguageButton />
+        <LanguageButton embedded={embedded} />
 
-        <ComposeContentType />
-        <ComposeSettingsMenu />
+        {!embedded && (
+          <>
+            <ComposeContentType />
+            <ComposeSettingsMenu />
+          </>
+        )}
       </div>
 
       <ComposeTextarea
@@ -87,7 +121,7 @@ export const ComposeForm: React.FC<
           <>
             <ComposeReply />
 
-            <ComposeSensitiveField />
+            {(!embedded || showWarning) && <ComposeSensitiveField />}
           </>
         }
       >
@@ -95,7 +129,28 @@ export const ComposeForm: React.FC<
         <ComposeHints id={hintsId} />
       </ComposeTextarea>
 
-      <ComposeFooter onEmojiPick={onEmojiPick} />
+      <ComposeFooter
+        onEmojiPick={onEmojiPick}
+        embeddedControls={
+          embedded && (
+            <>
+              <IconButton
+                icon={WarningIcon}
+                size='sm'
+                aria-pressed={showWarning}
+                onClick={toggleWarning}
+              >
+                <FormattedMessage
+                  id='compose.sensitive.toggle'
+                  defaultMessage='Add content warning'
+                />
+              </IconButton>
+              <ComposeContentType iconOnly />
+              <ComposeSettingsMenu />
+            </>
+          )
+        }
+      />
     </form>
   );
 };
@@ -106,9 +161,11 @@ const allowedAroundShortCode =
 function useComposeHandlers({
   redirectOnSuccess,
   headless,
+  embedded,
 }: {
   redirectOnSuccess?: boolean;
   headless?: boolean;
+  embedded?: boolean;
 }) {
   const text = useAppSelector((state) => state.compose.get('text') as string);
 
@@ -119,7 +176,7 @@ function useComposeHandlers({
   useEffect(() => {
     function escapeComposer(event: KeyboardEvent) {
       const key = normalizeKey(event.key);
-      if (key !== 'escape' || isModalOpen) {
+      if (key !== 'escape' || isModalOpen || embedded) {
         return;
       }
 
@@ -142,7 +199,7 @@ function useComposeHandlers({
       document.removeEventListener('keydown', escapeComposer);
       window.removeEventListener('beforeunload', closePage);
     };
-  }, [dispatch, headless, isComposerChanged, isModalOpen]);
+  }, [dispatch, embedded, headless, isComposerChanged, isModalOpen]);
 
   const onEmojiPick: OnEmojiPick = useCallback(
     (emoji) => {

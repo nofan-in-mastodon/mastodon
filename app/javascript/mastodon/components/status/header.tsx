@@ -30,12 +30,14 @@ interface StatusHeaderProps {
   >;
   className?: string;
   featured?: boolean;
+  showRelativeTime?: boolean;
 }
 
 export const StatusHeader: React.FC<StatusHeaderProps> = ({
   status,
   className,
   featured,
+  showRelativeTime,
 }) => {
   const account = status.account;
   const handle = useAccountHandle(account);
@@ -62,6 +64,7 @@ export const StatusHeader: React.FC<StatusHeaderProps> = ({
           status={status}
           handleId={handleId}
           inlineHandle={inlineHandle}
+          showRelativeTime={showRelativeTime}
         />
 
         {!inlineHandle && (
@@ -100,8 +103,15 @@ export const StatusHeaderAuthors: React.FC<
     className?: string;
     handleId?: string;
     inlineHandle?: boolean;
+    showRelativeTime?: boolean;
   }
-> = ({ status, className, handleId, inlineHandle = false }) => {
+> = ({
+  status,
+  className,
+  handleId,
+  inlineHandle = false,
+  showRelativeTime = true,
+}) => {
   const currentAccountId = useCurrentAccountId();
   const firstMentionAccount = useAccount(
     status.mentions.find(({ id }) => id !== currentAccountId)?.id,
@@ -176,17 +186,21 @@ export const StatusHeaderAuthors: React.FC<
           {handle ?? <Skeleton width='7ch' />}
         </Link>
       )}
-      {/* Wrap the bullet with a span to not have the whitespace collapse */}
-      <span aria-hidden='true'>&bull;</span>
-      <Link
-        to={{
-          pathname: statusLink(status),
-          state: { reference: 'status' },
-        }}
-        className={classes.date}
-      >
-        <RelativeTimestamp timestamp={status.created_at} />
-      </Link>
+      {showRelativeTime && (
+        <>
+          {/* Wrap the bullet with a span to not have the whitespace collapse */}
+          <span aria-hidden='true'>&bull;</span>
+          <Link
+            to={{
+              pathname: statusLink(status),
+              state: { reference: 'status' },
+            }}
+            className={classes.date}
+          >
+            <RelativeTimestamp timestamp={status.created_at} />
+          </Link>
+        </>
+      )}
     </p>
   );
 };

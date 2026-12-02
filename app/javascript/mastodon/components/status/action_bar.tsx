@@ -18,6 +18,14 @@ import {
   useAppDispatch,
   useAppSelector,
 } from '@/mastodon/store/typed_functions';
+import BookmarkFilledIcon from '@/material-icons/400-24px/bookmark-fill.svg?react';
+import BookmarkOutlineIcon from '@/material-icons/400-24px/bookmark.svg?react';
+import MoreHorizIcon from '@/material-icons/400-24px/more_horiz.svg?react';
+import RepeatIcon from '@/material-icons/400-24px/repeat.svg?react';
+import ReplyIcon from '@/material-icons/400-24px/reply.svg?react';
+import ReplyAllIcon from '@/material-icons/400-24px/reply_all.svg?react';
+import StarFilledIcon from '@/material-icons/400-24px/star-fill.svg?react';
+import StarOutlineIcon from '@/material-icons/400-24px/star.svg?react';
 
 import { AnimatedNumber } from '../animated_number';
 import { Button, IconButton, ToggleButton, ToggleIconButton } from '../button';
@@ -47,6 +55,7 @@ interface StatusActionBarProps {
   reblogId: string | undefined;
   withDismiss?: boolean;
   withCounters?: boolean;
+  classic?: 'detail' | 'compact';
 }
 
 export const StatusActionBar: React.FC<StatusActionBarProps> = ({
@@ -54,6 +63,7 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
   reblogId,
   withDismiss,
   withCounters,
+  classic,
 }) => {
   const status = useAccountStatus(statusId);
   const reblogStatus = useAccountStatus(reblogId);
@@ -87,13 +97,13 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
 
   const handleLikeClick = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      if (currentAccountId && !like.active) {
+      if (!classic && currentAccountId && !like.active) {
         setLikeBurst(true);
       }
 
       like.action(event);
     },
-    [currentAccountId, like],
+    [classic, currentAccountId, like],
   );
 
   const handleLikeAnimationEnd = useCallback(
@@ -112,20 +122,40 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
   const isPublic =
     status.visibility === 'public' || status.visibility === 'unlisted';
 
+  const isReplyToSomeoneElse =
+    status.in_reply_to_id &&
+    status.in_reply_to_account_id !== status.account.id;
+  const classicReplyIcon = isReplyToSomeoneElse ? ReplyAllIcon : ReplyIcon;
+  const classicBookmarkIcon = bookmark.active
+    ? BookmarkFilledIcon
+    : BookmarkOutlineIcon;
+  const classicLikeIcon = like.active ? StarFilledIcon : StarOutlineIcon;
+  const likeIcon = like.active
+    ? StatusLikeBurstActiveIcon
+    : StatusLikeBurstIcon;
+
   return (
-    <div className={classes.actions}>
+    <div
+      className={classNames(
+        classes.actions,
+        classic === 'detail' && classes.actionsClassic,
+        classic === 'compact' && classes.actionsClassicCompact,
+      )}
+    >
       <Button
         size='sm'
-        clipPadding
+        clipPadding={!classic}
         variant='ghost'
-        leadingIcon={reply.icon}
+        leadingIcon={classic ? classicReplyIcon : reply.icon}
         onClick={reply.action}
         tooltip={{ type: 'label', text: reply.title }}
       >
-        {withCounters && <AnimatedNumber value={reply.counter ?? 0} />}
+        {(withCounters || classic === 'compact') && (
+          <AnimatedNumber value={reply.counter ?? 0} />
+        )}
       </Button>
 
-      <StatusReblogButton statusId={statusId}>
+      <StatusReblogButton statusId={statusId} classic={!!classic}>
         {withCounters && <AnimatedNumber value={status.reblogs_count} />}
       </StatusReblogButton>
 
@@ -135,19 +165,17 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
           variant='ghost'
           active={like.active}
           tooltip={{ type: 'label', text: like.title }}
-          leadingIcon={
-            like.active ? StatusLikeBurstActiveIcon : StatusLikeBurstIcon
-          }
+          leadingIcon={classic ? classicLikeIcon : likeIcon}
           onClick={handleLikeClick}
           data-like-burst={likeBurst || undefined}
           onAnimationEnd={handleLikeAnimationEnd}
-          className={classes.actionsButtonGap}
+          className={classic ? undefined : classes.actionsButtonGap}
         >
           {withCounters && <AnimatedNumber value={like.counter ?? 0} />}
         </ToggleButton>
       </ReactionFavouriteButton>
 
-      {isPublic && (
+      {isPublic && !classic && (
         <IconButton
           size='sm'
           variant='ghost'
@@ -162,7 +190,7 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
         size='sm'
         variant='ghost'
         active={bookmark.active}
-        icon={bookmark.icon}
+        icon={classic ? classicBookmarkIcon : bookmark.icon}
         onClick={bookmark.action}
       >
         {bookmark.title}
@@ -172,6 +200,7 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
         status={status}
         reblogStatus={reblogStatus}
         withDismiss={withDismiss}
+        classic={!!classic}
       />
     </div>
   );
@@ -180,10 +209,12 @@ export const StatusActionBar: React.FC<StatusActionBarProps> = ({
 export const StatusReblogButton: React.FC<{
   statusId: string;
   children: React.ReactNode;
-}> = ({ statusId, children }) => {
+  classic?: boolean;
+}> = ({ statusId, children, classic }) => {
   const { boost, quote } = useStatusIcons(statusId);
 
   const isBoosted = !!boost.active;
+  const boostIcon = classic && !isBoosted ? RepeatIcon : boost.icon;
   const [wasBoosted, setWasBoosted] = useState(isBoosted);
   const [boostSpin, setBoostSpin] = useState(false);
 
@@ -220,7 +251,7 @@ export const StatusReblogButton: React.FC<{
           type: 'label',
           text: boost.title,
         }}
-        leadingIcon={boost.icon}
+        leadingIcon={boostIcon}
         disabled={boost.disabled}
         onClick={boost.action}
         className={boostSpin ? classes.boostSpin : undefined}
@@ -249,7 +280,7 @@ export const StatusReblogButton: React.FC<{
           ),
         }}
         onClick={handleShiftClick}
-        leadingIcon={boost.icon}
+        leadingIcon={boostIcon}
         className={boostSpin ? classes.boostSpin : undefined}
         onAnimationEnd={handleBoostAnimationEnd}
       >
@@ -282,7 +313,8 @@ const StatusActionMenu: React.FC<{
   status: AccountStatusShape;
   reblogStatus: AccountStatusShape | null;
   withDismiss?: boolean;
-}> = ({ status, reblogStatus, withDismiss }) => {
+  classic?: boolean;
+}> = ({ status, reblogStatus, withDismiss, classic }) => {
   const { contextType } = useStatusContext();
   const dispatch = useAppDispatch();
 
@@ -313,7 +345,7 @@ const StatusActionMenu: React.FC<{
         as={IconButton}
         size='sm'
         variant='ghost'
-        icon={DotsThreeIcon}
+        icon={classic ? MoreHorizIcon : DotsThreeIcon}
         ref={setButtonEle}
       >
         <FormattedMessage id='status.more' defaultMessage='More' />

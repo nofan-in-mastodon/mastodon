@@ -9,6 +9,8 @@ import type { Status as TStatus } from '@/mastodon/models/status';
 export type StatusContextType =
   | 'account'
   | 'bookmarks'
+  | 'community'
+  | 'community:media'
   | 'composer'
   | 'detailed'
   | 'favourites'
@@ -16,6 +18,9 @@ export type StatusContextType =
   | `list:${string}`
   | 'notifications'
   | 'public'
+  | 'public:media'
+  | 'public:remote'
+  | 'public:remote:media'
   | 'search'
   | 'thread';
 

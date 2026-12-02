@@ -18,6 +18,11 @@ import {
   CaretDownIcon,
   PenNibIcon,
   UsersThreeIcon,
+  StarIcon,
+  GearIcon,
+  ListBulletsIcon,
+  HashIcon,
+  StackIcon,
 } from '@phosphor-icons/react';
 
 import { AccountSwitcher } from '@/mastodon/components/account_switcher';
@@ -51,6 +56,7 @@ import { NavigationLink } from './x_navigation_link';
 
 interface Props {
   siteName?: string;
+  classic?: boolean;
   mode: 'static' | 'slide-out';
   multiColumn?: boolean;
   layoutNotice?: ReactNode;
@@ -71,6 +77,7 @@ const XNavigationMenuContext = createContext<
 
 export const XNavigationPanel: React.FC<Props> = ({
   siteName,
+  classic,
   mode,
   multiColumn,
   layoutNotice,
@@ -126,6 +133,7 @@ export const XNavigationPanel: React.FC<Props> = ({
       <nav
         className={classes.root}
         data-mode={mode}
+        data-classic={classic || undefined}
         data-multi-column={multiColumn}
         onKeyDownCapture={handleMenuKeyDown}
         onKeyUpCapture={handleMenuKeyUp}
@@ -137,6 +145,7 @@ export const XNavigationPanel: React.FC<Props> = ({
         {topSensor}
         <NavigationHeader
           siteName={siteName}
+          classic={classic}
           isStuck={!isScrolledToTop}
           mode={mode}
           multiColumn={multiColumn}
@@ -147,6 +156,7 @@ export const XNavigationPanel: React.FC<Props> = ({
             <FormattedMessage id='tabs_bar.home' defaultMessage='Home' />
           </NavigationLink>
           {exploreLink}
+          {classic && publicFeedLink}
           <NavigationLink
             to='/notifications'
             iconComponent={BellIcon}
@@ -157,6 +167,51 @@ export const XNavigationPanel: React.FC<Props> = ({
               defaultMessage='Notifications'
             />
           </NavigationLink>
+          {classic && (
+            <>
+              <OnThisDayNavItem redesigned xStyle />
+              <li role='separator' />
+              <NavigationLink to='/lists' iconComponent={ListBulletsIcon}>
+                <FormattedMessage id='column.lists' defaultMessage='Lists' />
+              </NavigationLink>
+              <NavigationLink to='/followed_tags' iconComponent={HashIcon}>
+                <FormattedMessage
+                  id='tabs_bar.followed_hashtags'
+                  defaultMessage='Followed hashtags'
+                />
+              </NavigationLink>
+              <NavigationLink to='/favourites' iconComponent={StarIcon}>
+                <FormattedMessage
+                  id='column.favourites'
+                  defaultMessage='Favourites'
+                />
+              </NavigationLink>
+            </>
+          )}
+          {classic && (
+            <>
+              <NavigationLink
+                to='/bookmarks'
+                iconComponent={BookmarkSimpleIcon}
+              >
+                <FormattedMessage
+                  id='column.bookmarks'
+                  defaultMessage='Bookmarks'
+                />
+              </NavigationLink>
+              {account && (
+                <NavigationLink
+                  to={`/@${account.acct}/collections`}
+                  iconComponent={StackIcon}
+                >
+                  <FormattedMessage
+                    id='account.featured.collections'
+                    defaultMessage='Collections'
+                  />
+                </NavigationLink>
+              )}
+            </>
+          )}
           <NavigationLink
             to='/conversations'
             iconComponent={ChatCircleDotsIcon}
@@ -166,11 +221,28 @@ export const XNavigationPanel: React.FC<Props> = ({
               defaultMessage='Messages'
             />
           </NavigationLink>
-          <NavigationLink to='/bookmarks' iconComponent={BookmarkSimpleIcon}>
-            <FormattedMessage id='tabs_bar.saved' defaultMessage='Saved' />
-          </NavigationLink>
-          <OnThisDayNavItem redesigned />
-          {publicFeedLink}
+          {!classic && (
+            <NavigationLink to='/bookmarks' iconComponent={BookmarkSimpleIcon}>
+              <FormattedMessage id='tabs_bar.saved' defaultMessage='Saved' />
+            </NavigationLink>
+          )}
+          {!classic && <OnThisDayNavItem redesigned />}
+          {!classic && publicFeedLink}
+          {classic && (
+            <>
+              <li role='separator' />
+              <NavigationLink
+                as='a'
+                href='/settings/preferences'
+                iconComponent={GearIcon}
+              >
+                <FormattedMessage
+                  id='tabs_bar.settings'
+                  defaultMessage='Settings'
+                />
+              </NavigationLink>
+            </>
+          )}
           {(account?.locked || followRequests > 0) && (
             <NavigationLink
               to='/follow_requests'
@@ -184,18 +256,26 @@ export const XNavigationPanel: React.FC<Props> = ({
             </NavigationLink>
           )}
         </ul>
-        <Button
-          leadingIcon={PenNibIcon}
-          onClick={onCompose}
-          className={classes.post}
-          size='lg'
-          variant='solid'
-        >
-          <FormattedMessage id='tabs_bar.publish' defaultMessage='New Post' />
-        </Button>
+        {!classic && (
+          <Button
+            leadingIcon={PenNibIcon}
+            onClick={onCompose}
+            className={classes.post}
+            size='lg'
+            variant='solid'
+          >
+            <FormattedMessage id='tabs_bar.publish' defaultMessage='New Post' />
+          </Button>
+        )}
         <footer className={classes.footer}>
-          {mode !== 'slide-out' && <XNavigationAccount />}
-          <FooterLinks multiColumn={multiColumn} />
+          {classic ? (
+            <XNavigationMore />
+          ) : (
+            <>
+              {mode !== 'slide-out' && <XNavigationAccount />}
+              <FooterLinks multiColumn={multiColumn} />
+            </>
+          )}
         </footer>
         {bottomSensor}
       </nav>
@@ -268,6 +348,17 @@ const XAccountMenuItems: React.FC = () => {
     </>
   );
 };
+
+const XNavigationMore: React.FC = () => (
+  <Menu type='navigation'>
+    <MenuTrigger as={Button} leadingIcon={DotsThreeIcon} variant='ghost'>
+      <FormattedMessage id='status.more' defaultMessage='More' />
+    </MenuTrigger>
+    <MenuList placement='top' minWidth={220}>
+      <XAccountMenuItems />
+    </MenuList>
+  </Menu>
+);
 
 export const XNavigationAccount: React.FC = () => (
   <AccountSwitcher header={XAccountHeader} />

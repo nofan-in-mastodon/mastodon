@@ -156,6 +156,7 @@ export const composer = composerSlice.reducer;
 
 export const {
   minimizeComposer,
+  showComposer,
   requestFocus: requestComposerFocus,
   clearPendingFocus: clearComposerFocusRequest,
   clearErrors: clearComposerErrors,

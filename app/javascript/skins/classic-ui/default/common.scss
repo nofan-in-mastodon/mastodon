@@ -1,0 +1,12 @@
+@use '../../mastodon-ui/default/common';
+
+html[data-flavour='classic-ui']:has([data-classic-layout]) {
+  --color-bg-desktop: var(--color-bg-primary);
+  --classic-sidebar-width: 285px;
+  --classic-control-bg: color-mix(
+    in srgb,
+    var(--color-bg-primary) 95%,
+    var(--color-text-primary)
+  );
+  --classic-accent: var(--color-text-brand);
+}

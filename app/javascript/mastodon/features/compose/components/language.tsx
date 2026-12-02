@@ -25,14 +25,16 @@ const messages = defineMessages({
   },
 });
 
-function getLanguageNameFromCode(code: string) {
+function getLanguageNameFromCode(code: string, native = false) {
   const language = initialStateLanguages?.find(
-    ([languageCode]) => code === languageCode,
+    ([languageCode]) => code.toLowerCase() === languageCode.toLowerCase(),
   );
-  return language ? language[1] : undefined;
+  return language?.[native ? 2 : 1];
 }
 
-export const LanguageButton: React.FC = () => {
+export const LanguageButton: React.FC<{ embedded?: boolean }> = ({
+  embedded,
+}) => {
   const langCode = useAppSelector(
     (state) => state.compose.get('language') as string,
   );
@@ -59,8 +61,13 @@ export const LanguageButton: React.FC = () => {
         }}
         onClick={toggle}
       >
-        {langCode.toLocaleUpperCase()}
-        <span className='sr-only'>({getLanguageNameFromCode(langCode)})</span>
+        {embedded
+          ? (getLanguageNameFromCode(langCode, true) ??
+            langCode.toLocaleUpperCase())
+          : langCode.toLocaleUpperCase()}
+        {!embedded && (
+          <span className='sr-only'>({getLanguageNameFromCode(langCode)})</span>
+        )}
       </Button>
 
       <PopoverMenuCard

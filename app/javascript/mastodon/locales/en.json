@@ -570,6 +570,7 @@
   "compose.sensitive.media_blur_warning": "Media will be blurred on the published post",
   "compose.sensitive.media_blur_warning.message": "Media will be blurred for recipients",
   "compose.sensitive.placeholder": "Add content warning…",
+  "compose.sensitive.toggle": "Add content warning",
   "compose.sensitive.unblur": "Remove blur",
   "compose.settings": "Settings",
   "compose.switch_modal.back": "Back",

@@ -176,3 +176,20 @@
     border-inline: var(--border-column);
   }
 }
+
+:global([data-classic-layout]) {
+  .root {
+    padding-block-start: 0;
+    border-block-end: 1px solid var(--color-border-primary);
+  }
+
+  .layout {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    min-height: 50px;
+    text-align: start;
+  }
+
+  .title {
+    padding-inline-start: var(--space-4);
+  }
+}

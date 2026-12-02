@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 
 import { defineMessages, FormattedMessage, useIntl } from 'react-intl';
 
@@ -42,7 +42,10 @@ import {
 import { useAppDispatch, useAppSelector } from '@/mastodon/store';
 
 import { BundleColumnError } from '../ui/components/bundle_column_error';
-import { useColumnsContext } from '../ui/util/columns_context';
+import {
+  ClassicLayoutContext,
+  useColumnsContext,
+} from '../ui/util/columns_context';
 import {
   attachFullscreenListener,
   detachFullscreenListener,
@@ -72,6 +75,7 @@ const messages = defineMessages({
 export const StatusPage: React.FC = () => {
   const { statusId } = useParams<{ acct: string; statusId: string }>();
   const { multiColumn } = useColumnsContext();
+  const classicLayout = useContext(ClassicLayoutContext);
   const intl = useIntl();
   const dispatch = useAppDispatch();
 
@@ -205,38 +209,43 @@ export const StatusPage: React.FC = () => {
         withBackButton
         title={columnTitle}
         extraButtons={
-          <>
-            <ToggleIconButton
-              size='sm'
-              variant='ghost'
-              active={status.bookmarked}
-              icon={
-                status.bookmarked
-                  ? StatusBookmarkActiveIcon
-                  : StatusBookmarkIcon
-              }
-              onClick={handleBookmarkClick}
-            >
-              {!status.bookmarked ? (
-                <FormattedMessage id='status.save' defaultMessage='Save post' />
-              ) : (
-                <FormattedMessage
-                  id='status.remove_bookmark'
-                  defaultMessage='Remove bookmark'
-                />
-              )}
-            </ToggleIconButton>
-            <ColumnSettingsMenu
-              label={
-                <FormattedMessage
-                  id='status.options'
-                  defaultMessage='Post options'
-                />
-              }
-            >
-              <StatusMenuItems status={status} />
-            </ColumnSettingsMenu>
-          </>
+          !classicLayout && (
+            <>
+              <ToggleIconButton
+                size='sm'
+                variant='ghost'
+                active={status.bookmarked}
+                icon={
+                  status.bookmarked
+                    ? StatusBookmarkActiveIcon
+                    : StatusBookmarkIcon
+                }
+                onClick={handleBookmarkClick}
+              >
+                {!status.bookmarked ? (
+                  <FormattedMessage
+                    id='status.save'
+                    defaultMessage='Save post'
+                  />
+                ) : (
+                  <FormattedMessage
+                    id='status.remove_bookmark'
+                    defaultMessage='Remove bookmark'
+                  />
+                )}
+              </ToggleIconButton>
+              <ColumnSettingsMenu
+                label={
+                  <FormattedMessage
+                    id='status.options'
+                    defaultMessage='Post options'
+                  />
+                }
+              >
+                <StatusMenuItems status={status} />
+              </ColumnSettingsMenu>
+            </>
+          )
         }
       />
 
@@ -270,6 +279,7 @@ export const StatusPage: React.FC = () => {
               <StatusRelativeList
                 statusIds={descendantIds}
                 rootId={statusId}
+                classicReply={classicLayout}
                 highlightIds={newReplyIds}
               />
             </div>
@@ -325,7 +335,8 @@ const StatusRelativeList: React.FC<{
   statusIds: string[];
   rootId: string;
   highlightIds?: string[];
-}> = ({ statusIds, rootId, highlightIds }) => {
+  classicReply?: boolean;
+}> = ({ statusIds, rootId, highlightIds, classicReply }) => {
   return (
     statusIds
       // Omits the current post ID, but it still is in statusIds so nextId can link correctly.
@@ -336,6 +347,7 @@ const StatusRelativeList: React.FC<{
           id={statusId}
           rootId={rootId}
           contextType='thread'
+          classicReply={classicReply}
           previousId={statusIds[index - 1]}
           nextId={statusIds[index + 1]}
           shouldHighlightOnMount={highlightIds?.includes(statusId)}

@@ -3,6 +3,7 @@ import { useCallback, useMemo } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
+import classNames from 'classnames';
 import { Link } from 'react-router-dom';
 
 import type Immutable from 'immutable';
@@ -28,13 +29,15 @@ import { Menu, MenuItem, MenuList, MenuTrigger } from '../menu';
 import { RelativeTimestamp } from '../relative_timestamp';
 import { Skeleton } from '../skeleton';
 import { Tooltip } from '../tooltip';
+import { VisibilityIcon } from '../visibility_icon';
 
 import classes from './meta.module.scss';
 import { statusLink } from './utils';
 
 export const StatusMeta: React.FC<{
   status: Omit<AccountStatusShape, 'reblog'>;
-}> = ({ status }) => {
+  classic?: boolean;
+}> = ({ status, classic }) => {
   const { id, created_at, edited_at, application } = status;
 
   const visibility = useMemo(
@@ -55,8 +58,35 @@ export const StatusMeta: React.FC<{
 
   const baseStatusLink = statusLink(status);
 
+  const boost = (
+    <Link to={`${baseStatusLink}/reblogs`}>
+      <FormattedMessage
+        id='status.reblogs_count'
+        defaultMessage='{count, plural, one {{counter} boost} other {{counter} boosts}}'
+        values={{
+          count: status.reblogs_count,
+          counter: <AnimatedNumber value={status.reblogs_count} />,
+        }}
+      />
+    </Link>
+  );
+  const quote = (
+    <Link to={`${baseStatusLink}/quotes`}>
+      <FormattedMessage
+        id='status.quotes_count'
+        defaultMessage='{count, plural, one {{counter} quote} other {{counter} quotes}}'
+        values={{
+          count: status.quotes_count,
+          counter: <AnimatedNumber value={status.quotes_count} />,
+        }}
+      />
+    </Link>
+  );
+  const publicStatus =
+    status.visibility === 'public' || status.visibility === 'unlisted';
+
   return (
-    <div className={classes.meta}>
+    <div className={classNames(classes.meta, classic && classes.classic)}>
       <ul className={classes.list}>
         <li>
           <StatusTimestampMeta
@@ -65,44 +95,40 @@ export const StatusMeta: React.FC<{
             edited_at={edited_at}
           />
         </li>
+        {classic && (
+          <li>
+            <VisibilityIcon visibility={status.visibility} />
+          </li>
+        )}
         {applicationDisplay && <li>{applicationDisplay}</li>}
-        <li>{visibility}</li>
+        {!classic && <li>{visibility}</li>}
       </ul>
 
       <ul className={classes.list}>
-        <FormattedMessage
-          id='status.replies_count'
-          defaultMessage='{count, plural, one {{counter} reply} other {{counter} replies}}'
-          values={{
-            count: status.replies_count,
-            counter: <AnimatedNumber value={status.replies_count} />,
-          }}
-          tagName='li'
-        />
-        <li>
-          <Link to={`${baseStatusLink}/quotes`}>
-            <FormattedMessage
-              id='status.quotes_count'
-              defaultMessage='{count, plural, one {{counter} quote} other {{counter} quotes}}'
-              values={{
-                count: status.quotes_count,
-                counter: <AnimatedNumber value={status.quotes_count} />,
-              }}
-            />
-          </Link>
-        </li>
-        <li>
-          <Link to={`${baseStatusLink}/reblogs`}>
-            <FormattedMessage
-              id='status.reblogs_count'
-              defaultMessage='{count, plural, one {{counter} boost} other {{counter} boosts}}'
-              values={{
-                count: status.reblogs_count,
-                counter: <AnimatedNumber value={status.reblogs_count} />,
-              }}
-            />
-          </Link>
-        </li>
+        {!classic && (
+          <FormattedMessage
+            id='status.replies_count'
+            defaultMessage='{count, plural, one {{counter} reply} other {{counter} replies}}'
+            values={{
+              count: status.replies_count,
+              counter: <AnimatedNumber value={status.replies_count} />,
+            }}
+            tagName='li'
+          />
+        )}
+        {classic ? (
+          publicStatus && (
+            <>
+              <li>{boost}</li>
+              <li>{quote}</li>
+            </>
+          )
+        ) : (
+          <>
+            <li>{quote}</li>
+            <li>{boost}</li>
+          </>
+        )}
         <li>
           <Link to={`${baseStatusLink}/favourites`}>
             <FormattedMessage

@@ -1930,6 +1930,8 @@ en:
     errors:
       limit: You have already featured the maximum number of hashtags
   flavours:
+    classic-ui:
+      name: Classic Layout
     mastodon-ui:
       name: Mastodon UI
       description: The stock Mastodon frontend with selectable skins.

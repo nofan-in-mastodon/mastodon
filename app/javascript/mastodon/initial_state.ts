@@ -106,6 +106,8 @@ export interface InitialState {
 
 // Flavour IDs remain stable when their display names change.
 export const isXUi = document.documentElement.dataset.flavour === 'bird-ui';
+export const isClassicUi =
+  document.documentElement.dataset.flavour === 'classic-ui';
 
 const element = document.getElementById('initial-state');
 export const initialState: InitialState | undefined = element?.textContent

@@ -570,6 +570,7 @@
   "compose.sensitive.media_blur_warning": "发布的嘟文中媒体内容将被模糊处理",
   "compose.sensitive.media_blur_warning.message": "媒体内容将对接收者做模糊处理",
   "compose.sensitive.placeholder": "添加内容警告…",
+  "compose.sensitive.toggle": "添加内容警告",
   "compose.sensitive.unblur": "移除模糊",
   "compose.settings": "设置",
   "compose.switch_modal.back": "返回",

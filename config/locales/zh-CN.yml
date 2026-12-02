@@ -1905,6 +1905,8 @@ zh-CN:
     errors:
       limit: 你所推荐的话题数已达上限
   flavours:
+    classic-ui:
+      name: 经典布局
     mastodon-ui:
       name: Mastodon UI
       description: Mastodon 默认前端，可搭配不同皮肤。

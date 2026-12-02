@@ -12,6 +12,8 @@ export const ColumnsContext = createContext<{
   setTabsBarElement: () => undefined, // no-op
 });
 
+export const ClassicLayoutContext = createContext(false);
+
 export function useColumnsContext() {
   return useContext(ColumnsContext);
 }

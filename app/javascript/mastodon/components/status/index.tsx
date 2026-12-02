@@ -1,9 +1,10 @@
-import { useCallback, useId, useMemo, useState } from 'react';
+import { useCallback, useContext, useId, useMemo, useState } from 'react';
 
 import classNames from 'classnames';
 
 import type { Merge } from 'type-fest';
 
+import { ClassicLayoutContext } from '@/mastodon/features/ui/util/columns_context';
 import { showStatsInFeed } from '@/mastodon/initial_state';
 import type { ExpandedStatusShape } from '@/mastodon/models/status';
 import { selectStatusLoadingState } from '@/mastodon/selectors/statuses';
@@ -48,8 +49,20 @@ type StatusProps = Merge<
     accountId?: string;
     contextType?: StatusContextType;
     variant?: StatusVariant;
+    classicReply?: boolean;
   }
 >;
+
+const classicFeedContexts = new Set<StatusContextType>([
+  'home',
+  'account',
+  'community',
+  'community:media',
+  'public',
+  'public:media',
+  'public:remote',
+  'public:remote:media',
+]);
 
 const selectStatusReblog = createAppSelector(
   [
@@ -84,6 +97,7 @@ export const Status: React.FC<StatusProps> = ({
   skipPrepend,
   unfocusable,
   contextType,
+  classicReply,
   featured,
   isQuotedPost,
   hidden,
@@ -97,6 +111,16 @@ export const Status: React.FC<StatusProps> = ({
   variant = contextToVariant(contextType),
   nextId,
 }) => {
+  const classicLayout = useContext(ClassicLayoutContext);
+  const classicDetail =
+    classicLayout && contextType === 'detailed' && variant === 'page';
+  const classicCompact =
+    classicReply ||
+    (classicLayout &&
+      variant === 'feed' &&
+      contextType !== undefined &&
+      classicFeedContexts.has(contextType));
+
   // Select data from store
   const { status, parent } = useAppSelector((state) =>
     selectStatusReblog(state, { statusId: id, contextType }),
@@ -190,6 +214,7 @@ export const Status: React.FC<StatusProps> = ({
           classes.root,
           variant === 'feed' && classes.variantFeed,
           variant === 'thread' && classes.variantThread,
+          classicReply && classes.classicReply,
           variant === 'page' && classes.variantPage,
           isQuotedPost && classes.isQuote,
           shouldHighlightOnMount && classes.isHighlighted,
@@ -210,7 +235,11 @@ export const Status: React.FC<StatusProps> = ({
           />
         )}
 
-        <StatusHeader status={status} featured={featured} />
+        <StatusHeader
+          status={status}
+          featured={featured}
+          showRelativeTime={!classicDetail}
+        />
 
         <div
           className={classNames(
@@ -273,6 +302,7 @@ export const Status: React.FC<StatusProps> = ({
 
           {(variant === 'page' || (showActions && !isQuotedPost)) && (
             <footer className={classes.footer}>
+              {classicDetail && <StatusMeta status={status} classic />}
               {showActions && !isQuotedPost && (
                 <StatusReactions
                   statusId={status.id}
@@ -284,11 +314,20 @@ export const Status: React.FC<StatusProps> = ({
                   statusId={status.id}
                   reblogId={parent?.id}
                   withDismiss={withDismiss}
-                  withCounters={withCounters}
+                  withCounters={!classicDetail && withCounters}
+                  classic={
+                    classicDetail
+                      ? 'detail'
+                      : classicCompact
+                        ? 'compact'
+                        : undefined
+                  }
                 />
               )}
 
-              {variant === 'page' && <StatusMeta status={status} />}
+              {variant === 'page' && !classicDetail && (
+                <StatusMeta status={status} />
+              )}
             </footer>
           )}
         </div>

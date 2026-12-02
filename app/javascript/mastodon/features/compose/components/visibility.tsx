@@ -4,7 +4,12 @@ import { FormattedMessage } from 'react-intl';
 
 import classNames from 'classnames';
 
-import { ChatCircleDotsIcon } from '@phosphor-icons/react';
+import {
+  ChatCircleDotsIcon,
+  GlobeIcon,
+  LockIcon,
+  MoonIcon,
+} from '@phosphor-icons/react';
 
 import { changeComposeVisibility } from '@/mastodon/actions/compose_typed';
 import type { StatusVisibility } from '@/mastodon/api_types/statuses';
@@ -26,9 +31,10 @@ import classes from '../styles.module.scss';
 
 import { selectComposePrivacy } from './selectors';
 
-export const ComposeVisibility: React.FC<{ className?: string }> = ({
-  className,
-}) => {
+export const ComposeVisibility: React.FC<{
+  className?: string;
+  embedded?: boolean;
+}> = ({ className, embedded }) => {
   const privacy = useAppSelector(selectComposePrivacy);
   const isEditing = useAppSelector((state) => !!state.compose.get('id'));
 
@@ -73,7 +79,12 @@ export const ComposeVisibility: React.FC<{ className?: string }> = ({
   return (
     <div className={className}>
       <Menu>
-        <MenuTrigger as={Button} size='sm' trailingIcon={CaretIcon}>
+        <MenuTrigger
+          as={Button}
+          size='sm'
+          leadingIcon={embedded ? visibilityIcons[privacy] : undefined}
+          trailingIcon={embedded ? undefined : CaretIcon}
+        >
           <ComposeVisibilityButtonText privacy={privacy} />
         </MenuTrigger>
 
@@ -81,6 +92,12 @@ export const ComposeVisibility: React.FC<{ className?: string }> = ({
       </Menu>
     </div>
   );
+};
+
+const visibilityIcons = {
+  public: GlobeIcon,
+  unlisted: MoonIcon,
+  private: LockIcon,
 };
 
 export const ComposeVisibilityButtonText: React.FC<{

@@ -66,6 +66,7 @@ interface NavigationPanelProps {
    */
   mode?: 'static' | 'slide-out';
   multiColumn?: boolean;
+  classic?: boolean;
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
 }
@@ -87,6 +88,7 @@ export const NavigationPanel: React.FC<NavigationPanelProps> = (props) => {
 
 const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
   siteName,
+  classic,
   mode = 'static',
   multiColumn,
   onToggleCollapsed,
@@ -132,9 +134,10 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
     </NavigationLink>
   );
 
-  if (isXUi && signedIn) {
+  if ((isXUi || classic) && signedIn) {
     return (
       <XNavigationPanel
+        classic={classic}
         siteName={siteName}
         mode={mode}
         multiColumn={multiColumn}

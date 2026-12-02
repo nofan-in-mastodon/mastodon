@@ -12,9 +12,10 @@ import { isXUi } from '@/mastodon/initial_state';
 import { useAppSelector } from '@/mastodon/store';
 import HistoryIcon from '@/material-icons/400-24px/history.svg?react';
 
-export const OnThisDayNavItem: React.FC<{ redesigned?: boolean }> = ({
-  redesigned = false,
-}) => {
+export const OnThisDayNavItem: React.FC<{
+  redesigned?: boolean;
+  xStyle?: boolean;
+}> = ({ redesigned = false, xStyle = isXUi }) => {
   const { state } = useAppSelector((state) => state.onThisDay);
   const location = useLocation();
   const active = location.pathname.startsWith('/on_this_day');
@@ -23,7 +24,7 @@ export const OnThisDayNavItem: React.FC<{ redesigned?: boolean }> = ({
     return null;
   }
 
-  if (redesigned && isXUi) {
+  if (redesigned && xStyle) {
     return (
       <XNavigationLink
         to='/on_this_day'

@@ -30,9 +30,10 @@ import {
   selectComposeType,
 } from './selectors';
 
-export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
-  onEmojiPick,
-}) => {
+export const ComposeFooter: React.FC<{
+  onEmojiPick: OnEmojiPick;
+  embeddedControls?: React.ReactNode;
+}> = ({ onEmojiPick, embeddedControls }) => {
   const type = useAppSelector(selectComposeType);
   const { current, max } = useAppSelector(selectComposeCharsCount);
   const { hasPoll, quotedStatusId } = useAppSelector(
@@ -78,6 +79,8 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
         />
       </IconButton>
 
+      {embeddedControls}
+
       <div className={classes.flexGrowWrap}>
         <span
           className={classNames(
@@ -94,6 +97,7 @@ export const ComposeFooter: React.FC<{ onEmojiPick: OnEmojiPick }> = ({
         </span>
 
         <Button
+          size={embeddedControls ? 'sm' : 'md'}
           variant='solid'
           color='accent'
           type='submit'
