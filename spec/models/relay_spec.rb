@@ -19,6 +19,21 @@ RSpec.describe Relay do
     it { is_expected.to validate_uniqueness_of(:uri).on(:create) }
   end
 
+  context 'when sharing data with Mastodon 4.7' do
+    before { allow(described_class).to receive(:shared_with_legacy?).and_return(true) }
+
+    it 'requires the delivery mode supported by both versions' do
+      relay = Fabricate.build(:relay, direction: :broadcast, requires_opt_in: true)
+
+      expect(relay).to be_invalid
+      expect(relay.errors.attribute_names).to include(:direction, :requires_opt_in)
+    end
+
+    it 'does not match legacy rows for an unsaved actor' do
+      expect(described_class.for_actor(Account.new)).to be_empty
+    end
+  end
+
   describe 'Enumerations' do
     it { is_expected.to define_enum_for(:state) }
     it { is_expected.to define_enum_for(:direction) }

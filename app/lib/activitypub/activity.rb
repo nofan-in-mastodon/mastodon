@@ -184,7 +184,7 @@ class ActivityPub::Activity
   end
 
   def requested_through_relay?
-    @options[:relayed_through_actor] && Relay.may_forward_to_mastodon.find_by(account: @options[:relayed_through_actor])&.enabled?
+    @options[:relayed_through_actor] && Relay.enabled.may_forward_to_mastodon.for_actor(@options[:relayed_through_actor]).exists?
   end
 
   def reject_payload!

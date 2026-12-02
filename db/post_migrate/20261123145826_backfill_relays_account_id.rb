@@ -7,6 +7,13 @@ class BackfillRelaysAccountId < ActiveRecord::Migration[8.1]
   class Account < ApplicationRecord; end
 
   def up
+    if ENV['NOFAN_SHARED_DATA'] == 'true'
+      # Mastodon 4.7 still inserts relays by inbox URL, leaving account_id
+      # null and uri blank. Keep those rows valid during the shared rollout.
+      add_index :relays, :uri, unique: true, where: "uri <> ''", algorithm: :concurrently
+      return
+    end
+
     Relay.find_each do |relay|
       relay_account = Account.find_by(inbox_url: relay.inbox_url)
 

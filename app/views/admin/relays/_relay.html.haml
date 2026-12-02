@@ -13,7 +13,7 @@
         = t 'admin.relays.disabled'
   .announcements-list__item__action-bar
     .announcements-list__item__meta
-      %samp= relay.uri
+      %samp= relay.uri.presence || relay.inbox_url
       ·
       - if relay.bidirectional?
         = t 'admin.relays.bidirectional'

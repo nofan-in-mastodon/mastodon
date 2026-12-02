@@ -22,6 +22,8 @@ class Relay < ApplicationRecord
   validates :acct, presence: true, on: :preflight
   validates :uri, presence: true, uniqueness: true, on: :create
   validates :inbox_url, :account_id, presence: true, on: :create
+  validates :inbox_url, uniqueness: true, on: :create, if: :shared_with_legacy?
+  validate :legacy_relay_delivery_settings, if: :shared_with_legacy?
 
   enum :state, { idle: 0, pending: 1, accepted: 2, rejected: 3 }
   enum :direction, { bidirectional: 0, broadcast: 1 }
@@ -37,12 +39,29 @@ class Relay < ApplicationRecord
 
   before_destroy :ensure_disabled
 
-  delegate :display_name, :note, to: :account
+  delegate :note, to: :account, allow_nil: true
+
+  def self.shared_with_legacy?
+    ENV['NOFAN_SHARED_DATA'] == 'true'
+  end
+
+  def self.for_actor(actor)
+    return none if actor.id.nil?
+
+    matching = where(account: actor)
+    return matching unless shared_with_legacy? && actor.inbox_url.present?
+
+    matching.or(where(account_id: nil, inbox_url: actor.inbox_url))
+  end
+
+  def display_name
+    account ? account.display_name : inbox_url
+  end
 
   alias enabled? accepted?
 
   def to_log_human_identifier
-    uri
+    uri.presence || inbox_url
   end
 
   def enable!
@@ -65,6 +84,16 @@ class Relay < ApplicationRecord
   end
 
   private
+
+  def shared_with_legacy?
+    self.class.shared_with_legacy?
+  end
+
+  def legacy_relay_delivery_settings
+    # Legacy web or workers may deliver to any accepted relay.
+    errors.add(:requires_opt_in, :inclusion) if requires_opt_in?
+    errors.add(:direction, :inclusion) unless bidirectional?
+  end
 
   def reset_delivery_tracker
     DeliveryFailureTracker.reset!(inbox_url)
