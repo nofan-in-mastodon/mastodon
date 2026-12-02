@@ -59,7 +59,7 @@ export const ColumnsArea: React.FC<{
     wasEmbedded.current = embeddedCompose;
   }, [dispatch, embeddedCompose, hasDraft, standaloneCompose]);
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useStorageState<boolean>(
-    'navigation-sidebar-collapsed',
+    `navigation-sidebar-collapsed${singleColumn ? '' : '-multi-column'}`,
     singleColumn ? false : true,
     { prefix: accountId },
   );

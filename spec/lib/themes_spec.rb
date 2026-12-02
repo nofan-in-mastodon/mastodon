@@ -7,7 +7,7 @@ RSpec.describe Themes do
 
   describe '#flavours' do
     it 'lists the default flavour first, the rest alphabetically' do
-      expect(themes.flavours).to eq(%w(mastodon-ui bird-ui tangerine-ui))
+      expect(themes.flavours).to eq(%w(mastodon-ui bird-ui classic-ui tangerine-ui))
     end
   end
 
@@ -57,6 +57,7 @@ RSpec.describe Themes do
       expect(grouped['bird-ui']).to eq(
         [%w(bird-ui mastodon-bird-ui-auto), %w(bird-ui sakura)]
       )
+      expect(grouped['classic-ui']).to eq([%w(classic-ui default)])
       expect(grouped['mastodon-ui'].map(&:last)).to eq(
         %w(default fanfou_classic graphite sakura vermilion_seal)
       )

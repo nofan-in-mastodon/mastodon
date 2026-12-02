@@ -28,6 +28,8 @@ import { useIdentity } from '@/mastodon/identity_context';
 import { isXUi } from '@/mastodon/initial_state';
 import { useAppDispatch } from '@/mastodon/store';
 
+const disableActiveLinkState = () => false;
+
 export const AccountMenuItems: React.FC<{
   context?: 'default' | 'mobile';
 }> = ({ context = 'default' }) => {
@@ -60,7 +62,11 @@ export const AccountMenuItems: React.FC<{
         </MenuItemGroup>
       )}
 
-      <MenuItemLink to={accountBasePath} exact icon={UserIcon}>
+      <MenuItemLink
+        to={accountBasePath}
+        isActive={disableActiveLinkState}
+        icon={UserIcon}
+      >
         <FormattedMessage
           id='account.view_profile'
           defaultMessage='View Profile'

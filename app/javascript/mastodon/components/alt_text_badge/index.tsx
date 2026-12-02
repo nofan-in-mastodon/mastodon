@@ -47,6 +47,7 @@ export const AltTextBadge: React.FC<{
         size='xs'
         type='button'
         color='media'
+        expandHitArea={3}
         ref={setButtonElement}
         className={classNames('media-gallery__alt__label', className)}
         onClick={handleClick}
@@ -77,11 +78,7 @@ export const AltTextBadge: React.FC<{
         {({ props }) => (
           <div {...props} className='hover-card-controller'>
             <div // eslint-disable-line jsx-a11y/no-noninteractive-element-interactions
-              className={classNames(
-                'info-tooltip',
-                'dropdown-animation',
-                classes.redesignPopover,
-              )}
+              className='info-tooltip dropdown-animation'
               role='dialog'
               aria-labelledby={titleId}
               ref={popoverRef}

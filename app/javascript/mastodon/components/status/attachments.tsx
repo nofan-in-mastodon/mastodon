@@ -276,7 +276,7 @@ const MediaAttachments: React.FC<{
   if (isMediaAttachmentOfType(attachment, 'video')) {
     const original = attachment.meta?.original;
     return (
-      <MediaAttachmentWrapper {...wrapperProps} type='video'>
+      <MediaAttachmentWrapper {...wrapperProps} type='video' aspectRatioForce>
         <Video
           src={attachment.url}
           alt={description}
@@ -346,10 +346,7 @@ const MediaAttachmentWrapper: React.FC<MediaAttachmentWrapperProps> = ({
     >
       {!visible && !statusHidden && (
         <div
-          className={classNames(
-            classes.gallerySpoilerBox,
-            mediaFilters.length > 0 && classes.gallerySpoilerFilter,
-          )}
+          className={classes.gallerySpoilerBox}
           data-interactive-post-content='true'
         >
           {mediaFilters.length > 0 && (
@@ -390,6 +387,7 @@ const MediaAttachmentWrapper: React.FC<MediaAttachmentWrapperProps> = ({
             className={classes.gallerySpoilerButton}
             color='media'
             size='xs'
+            expandHitArea={3}
             onClick={onToggle}
           >
             <FormattedMessage id='media_gallery.hide' defaultMessage='Hide' />

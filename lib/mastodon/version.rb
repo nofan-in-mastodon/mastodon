@@ -30,7 +30,7 @@ module Mastodon
     end
 
     def default_prerelease
-      'beta.2'
+      'rc.3'
     end
 
     def prerelease

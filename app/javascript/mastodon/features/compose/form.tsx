@@ -14,6 +14,7 @@ import {
 import { IconButton } from '@/mastodon/components/button';
 import type { OnEmojiPick } from '@/mastodon/components/emoji/picker';
 import { normalizeKey } from '@/mastodon/components/hotkeys/utils';
+import { useConfirmBeforePageClose } from '@/mastodon/hooks/useConfirmBeforePageClose';
 import {
   closeComposer,
   getComposerTextarea,
@@ -73,7 +74,6 @@ export const ComposeForm: React.FC<
 
   const { onEmojiPick, onSubmit } = useComposeHandlers({
     redirectOnSuccess,
-    headless,
     embedded,
   });
 
@@ -160,11 +160,9 @@ const allowedAroundShortCode =
 
 function useComposeHandlers({
   redirectOnSuccess,
-  headless,
   embedded,
 }: {
   redirectOnSuccess?: boolean;
-  headless?: boolean;
   embedded?: boolean;
 }) {
   const text = useAppSelector((state) => state.compose.get('text') as string);
@@ -173,6 +171,7 @@ function useComposeHandlers({
 
   const isModalOpen = useAppSelector((state) => state.modal.stack.size > 0);
   const isComposerChanged = useAppSelector(selectComposerIsChanged);
+  useConfirmBeforePageClose(!!embedded && isComposerChanged);
   useEffect(() => {
     function escapeComposer(event: KeyboardEvent) {
       const key = normalizeKey(event.key);
@@ -185,21 +184,11 @@ function useComposeHandlers({
       }
     }
 
-    function closePage(event: BeforeUnloadEvent) {
-      if (isComposerChanged && !headless) {
-        event.preventDefault();
-        return true;
-      }
-      return;
-    }
-
     document.addEventListener('keydown', escapeComposer);
-    window.addEventListener('beforeunload', closePage);
     return () => {
       document.removeEventListener('keydown', escapeComposer);
-      window.removeEventListener('beforeunload', closePage);
     };
-  }, [dispatch, embedded, headless, isComposerChanged, isModalOpen]);
+  }, [dispatch, embedded, isModalOpen]);
 
   const onEmojiPick: OnEmojiPick = useCallback(
     (emoji) => {

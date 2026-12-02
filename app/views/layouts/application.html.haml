@@ -44,7 +44,3 @@
 
   %body{ class: body_classes, data: { nofan_snow_enabled: Setting.nofan_snow_enabled.to_s, nofan_snow_enable: t('nofan_snow.enable'), nofan_snow_disable: t('nofan_snow.disable'), nofan_snow_reduced_motion: t('nofan_snow.reduced_motion') } }
     = content_for?(:content) ? yield(:content) : yield
-
-    .logo-resources{ 'tabindex' => '-1', 'inert' => true, 'aria-hidden' => 'true' }
-      = inline_svg_tag 'logo-symbol-icon.svg'
-      = inline_svg_tag 'logo-symbol-wordmark.svg'

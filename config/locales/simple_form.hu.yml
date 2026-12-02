@@ -30,7 +30,6 @@ hu:
           sensitive: Ennek a felhasználónak minden médiatartalmát jelöljük meg kényesként.
           silence: A felhasználó megakadályozása abban, hogy nyilvános bejegyzéseket tehessen közzé, bejegyzései és tőle származó értesítések elrejtése az őt követők számára. A fiók ellen indított minden bejelentés lezárása.
           suspend: A fiókkal való minden kapcsolat megakadályozása és a tartalmak törlése. 30 napig visszaállítható. A fiók ellen indított minden bejelentés lezárása.
-        warning_preset_html: Nem kötelező. <a href="%{path}">Itt kezelheted őket</a>.
       announcement:
         all_day: Bejelölve csak a dátumok számítanak majd a megadott intervallumból
         ends_at: Opcionális. A közleményt ekkor automatikusan levesszük
@@ -62,7 +61,6 @@ hu:
         setting_default_quote_policy_private: A Mastodonon írt, csak követőknek szóló bejegyzéseket mások nem idézhetik.
         setting_default_quote_policy_unlisted: Amikor idéznek tőled, a bejegyzésük rejtve lesz a felkapott bejegyzések hírfolyamain is.
         setting_default_sensitive: A kényes médiatartalmat alapesetben elrejtjük, de egyetlen kattintással előhozható
-        setting_default_spoiler_field: Nyitva hagyja a tartalmi figyelmeztetés mezőjét a szerkesztőben. A szöveget az összes bejegyzésnél testreszabhatod.
         setting_display_media_default: Figyelmeztetés megjelenítése a kényesnek jelölt média megjelenítése előtt
         setting_display_media_hide_all: Figyelmeztetés az összes média megjelenítése előtt
         setting_display_media_show_all: Figyelmeztetés minden média megjelenítése esetén, köztük a kényesnek jelöltek esetén is
@@ -132,6 +130,12 @@ hu:
           sign_up_block: Új feliratkozások nem lesznek lehetségesek
           sign_up_requires_approval: Új regisztrációk csak a jóváhagyásoddal történhetnek majd meg
         severity: Válaszd ki, mi történjen a kérésekkel erről az IP-ről
+      relay:
+        acct: 'Ebben a formátumban: felhasznalonev@domain.'
+        direction: Hogyan venne részt a továbbítóban
+        directions:
+          bidirectional: Szétküldés a továbbítónak, és a továbbító más tagjai tartalmainak elfogadása
+          broadcast: Szétküldés csak a továbbítónak
       rule:
         hint: Nem kötelező. Adj meg további részleteket a szabályról.
         text: Írd le, mi a szabály vagy elvárás ezen a kiszolgálón a felhasználók felé. Próbálj röviden, egyszerűen fogalmazni.
@@ -199,6 +203,7 @@ hu:
         text: Válasz szövege
         title: Cím
       admin_account_action:
+        canned_response_back_link: konzervválaszok kezelése
         include_statuses: Tedd az e-mailbe a bejelentett bejegyzéseket
         send_email_notification: Figyelmeztessük a felhasználót e-mailben
         text: Egyéni válasz
@@ -256,7 +261,6 @@ hu:
         setting_default_privacy: Közzététel láthatósága
         setting_default_quote_policy: Ki idézhet
         setting_default_sensitive: Minden médiafájl megjelölése kényesként
-        setting_default_spoiler_field: Tartalmi figyelmeztetések használata alapértelmezetten
         setting_delete_modal: Figyelmeztetés egy bejegyzés törlése előtt
         setting_disable_hover_cards: Profilelőnézet letiltása föléhúzás esetén
         setting_disable_swiping: Elhúzás művelet kikapcsolása
@@ -377,6 +381,12 @@ hu:
           none: Nincs értesítés a frissítésekről (nem ajánlott)
           patch: Értesítés hibajavítási frissítésekről
         trending_tag: Új trend felülvizsgálatra vár
+      relay:
+        acct: A továbbító felhasználóneve
+        direction: Részvételi szint
+        directions:
+          bidirectional: Kétirányú
+          broadcast: Csak szétküldés
       rule:
         hint: További információk
         text: Szabály
