@@ -35,6 +35,7 @@ export const ColumnsArea: React.FC<{
   const isMobile = useBreakpoint('openable');
 
   const { accountId, signedIn } = useIdentity();
+  const shouldFocusToggleButtonRef = useRef(false);
   const narrow = useBreakpoint('full');
   const standaloneCompose = !!useRouteMatch({
     path: ['/publish', '/statuses/new'],
@@ -64,6 +65,7 @@ export const ColumnsArea: React.FC<{
     { prefix: accountId },
   );
   const toggleIsCollapsed = useCallback(() => {
+    shouldFocusToggleButtonRef.current = true;
     setIsSidebarCollapsed(!isSidebarCollapsed);
   }, [isSidebarCollapsed, setIsSidebarCollapsed]);
 
@@ -89,6 +91,7 @@ export const ColumnsArea: React.FC<{
           classic={classicLayout}
           collapsed={isXUi || classicLayout ? false : isSidebarCollapsed}
           onToggleCollapsed={toggleIsCollapsed}
+          shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
         />
       </div>
     );
@@ -136,6 +139,7 @@ export const ColumnsArea: React.FC<{
           multiColumn
           collapsed={isXUi ? false : isSidebarCollapsed}
           onToggleCollapsed={toggleIsCollapsed}
+          shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
         />
       </div>
       {multiColScrollSensor.sensor}

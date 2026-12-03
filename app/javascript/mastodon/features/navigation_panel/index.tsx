@@ -11,6 +11,7 @@ import {
   ShieldStarIcon,
   CompassIcon,
   MagnifyingGlassIcon,
+  UserPlusIcon,
 } from '@phosphor-icons/react';
 
 import { Callout } from '@/mastodon/components/callout/redesign';
@@ -40,6 +41,7 @@ import {
   useCustomFeeds,
   useNotificationsCount,
   useFollowedHashtags,
+  useFollowRequestsCount,
   usePublicFeedsLink,
 } from './hooks';
 import { ListSection } from './list_section';
@@ -71,16 +73,24 @@ interface NavigationPanelProps {
   classic?: boolean;
   collapsed?: boolean;
   onToggleCollapsed?: () => void;
+  shouldFocusToggleButtonRef?: React.RefObject<boolean>;
 }
 
 export const NavigationPanel: React.FC<NavigationPanelProps> = (props) => {
-  const { mode = 'static', multiColumn, collapsed, onToggleCollapsed } = props;
+  const {
+    mode = 'static',
+    multiColumn,
+    collapsed,
+    onToggleCollapsed,
+    shouldFocusToggleButtonRef,
+  } = props;
 
   if (mode === 'static' && collapsed && !isXUi) {
     return (
       <CollapsedNavigationPanel
         multiColumn={multiColumn}
         onToggleCollapsed={onToggleCollapsed}
+        shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
       />
     );
   } else {
@@ -94,6 +104,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
   mode = 'static',
   multiColumn,
   onToggleCollapsed,
+  shouldFocusToggleButtonRef,
 }) => {
   const intl = useIntl();
   const { signedIn, permissions } = useIdentity();
@@ -106,6 +117,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
 
   const isManager = canManageReports(permissions);
   const isAdmin = canViewAdminDashboard(permissions);
+  const followRequestsCount = useFollowRequestsCount({ fetch: signedIn });
 
   const { customFeeds } = useCustomFeeds();
   const { followedHashtags } = useFollowedHashtags();
@@ -189,6 +201,7 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
         siteName={siteName}
         isStuck={!isScrolledToTop}
         onToggleCollapsed={onToggleCollapsed}
+        shouldFocusToggleButtonRef={shouldFocusToggleButtonRef}
         mode={mode}
       />
       {signedIn && (
@@ -204,6 +217,18 @@ const ExpandedNavigationPanel: React.FC<NavigationPanelProps> = ({
                 defaultMessage='Saved Posts'
               />
             </NavigationLink>
+            {followRequestsCount > 0 && (
+              <NavigationLink
+                to='/follow_requests'
+                icon={UserPlusIcon}
+                badgeCount={followRequestsCount}
+              >
+                <FormattedMessage
+                  id='navigation_bar.follow_requests'
+                  defaultMessage='Follow Requests'
+                />
+              </NavigationLink>
+            )}
 
             <ListSection
               id='custom-feeds'

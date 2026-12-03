@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import { FormattedMessage } from 'react-intl';
 
@@ -31,7 +31,16 @@ export const NavigationHeader: React.FC<{
   isStuck: boolean;
   mode: 'slide-out' | 'static';
   onToggleCollapsed?: () => void;
-}> = ({ siteName, multiColumn, classic, isStuck, mode, onToggleCollapsed }) => {
+  shouldFocusToggleButtonRef?: React.RefObject<boolean>;
+}> = ({
+  siteName,
+  multiColumn,
+  classic,
+  isStuck,
+  mode,
+  onToggleCollapsed,
+  shouldFocusToggleButtonRef,
+}) => {
   const { signedIn } = useIdentity();
   const dispatch = useAppDispatch();
 
@@ -39,6 +48,14 @@ export const NavigationHeader: React.FC<{
     dispatch(closeMobileMenu());
     dispatch(openNewComposer({ type: 'post' }));
   }, [dispatch]);
+
+  const toggleButtonRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (shouldFocusToggleButtonRef?.current) {
+      toggleButtonRef.current?.focus();
+      shouldFocusToggleButtonRef.current = false;
+    }
+  }, [shouldFocusToggleButtonRef]);
 
   return (
     <header
@@ -55,6 +72,7 @@ export const NavigationHeader: React.FC<{
             tooltipPlacement='bottom'
             onClick={onToggleCollapsed}
             className='rtl-flip'
+            ref={toggleButtonRef}
           >
             <FormattedMessage
               id='navigation_bar.minimize'

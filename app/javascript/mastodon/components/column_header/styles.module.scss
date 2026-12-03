@@ -31,9 +31,11 @@
   }
 
   @media (width < variables.$mobile-menu-breakpoint) {
-    padding-top: 0;
-    margin-inline: 0;
-    background: var(--color-bg-primary);
+    :global(.layout-single-column) & {
+      padding-top: 0;
+      margin-inline: 0;
+      background: var(--color-bg-primary);
+    }
   }
 
   // A solid divider avoids fading images through the title's lower edge.
@@ -103,6 +105,8 @@
   min-height: 48px;
   text-align: center;
   background: var(--color-bg-primary);
+  border: var(--border-column);
+  border-bottom: none;
   border-radius: var(--column-panel-radius, 8px) var(--column-panel-radius, 8px)
     0 0;
 
@@ -110,9 +114,11 @@
     cursor: pointer;
   }
 
-  @media (width >= variables.$mobile-menu-breakpoint) {
-    border: var(--border-column);
-    border-bottom: none;
+  @media (width < variables.$mobile-menu-breakpoint) {
+    :global(.layout-single-column) & {
+      border: none;
+      border-radius: 0;
+    }
   }
 }
 
@@ -158,9 +164,12 @@
 
 .extraStickyContent {
   background: var(--color-bg-primary);
+  border-inline: var(--border-column);
 
-  @media (width >= variables.$mobile-menu-breakpoint) {
-    border-inline: var(--border-column);
+  @media (width < variables.$mobile-menu-breakpoint) {
+    :global(.layout-single-column) & {
+      border-inline: none;
+    }
   }
 }
 

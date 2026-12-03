@@ -16,7 +16,7 @@ import type { OnEmojiPick } from '@/mastodon/components/emoji/picker';
 import { normalizeKey } from '@/mastodon/components/hotkeys/utils';
 import { useConfirmBeforePageClose } from '@/mastodon/hooks/useConfirmBeforePageClose';
 import {
-  closeComposer,
+  closeOrMinimizeComposer,
   getComposerTextarea,
   selectComposerIsChanged,
   submitComposer,
@@ -180,7 +180,7 @@ function useComposeHandlers({
       }
 
       if (!event.defaultPrevented) {
-        dispatch(closeComposer());
+        dispatch(closeOrMinimizeComposer());
       }
     }
 
