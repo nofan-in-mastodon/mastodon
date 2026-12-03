@@ -8,7 +8,7 @@ RSpec.describe Fasp::AnnounceTrendWorker do
   subject { described_class.new.perform(status.id, 'favourite') }
 
   let(:status) { Fabricate(:status) }
-  let(:provider) { Fabricate(:confirmed_fasp) }
+  let(:provider) { Fabricate(:data_sharing_fasp) }
   let(:subscription) do
     Fabricate(:fasp_subscription,
               fasp_provider: provider,
@@ -33,6 +33,34 @@ RSpec.describe Fasp::AnnounceTrendWorker do
                             eventType: 'trending',
                             objectUris: [status.uri],
                           })
+  end
+
+  context 'when the status is not public' do
+    let(:status) { Fabricate(:status, visibility: :unlisted) }
+
+    before do
+      Fabricate.times(2, :favourite, status:)
+    end
+
+    it 'does not notify any provider' do
+      subject
+
+      expect(stubbed_request).to_not have_been_made
+    end
+  end
+
+  context 'when the provider has not enabled data sharing' do
+    let(:provider) { Fabricate(:confirmed_fasp) }
+
+    before do
+      Fabricate.times(2, :favourite, status:)
+    end
+
+    it 'does not notify any provider' do
+      subject
+
+      expect(stubbed_request).to_not have_been_made
+    end
   end
 
   context 'when the configured threshold is met' do
