@@ -40,7 +40,11 @@
               wrapper: :with_block_label
 
   .fields-group
-    = f.input :nofan_reactions_enabled, as: :boolean, label: t('nofan_reactions.admin_label'), hint: t('nofan_reactions.admin_hint')
+    = f.input :nofan_reactions_enabled,
+              as: :boolean,
+              label: t('nofan_reactions.admin_label'),
+              hint: t('nofan_reactions.admin_hint'),
+              wrapper: :with_label
 
     = f.input :nofan_snow_enabled,
               as: :boolean,
