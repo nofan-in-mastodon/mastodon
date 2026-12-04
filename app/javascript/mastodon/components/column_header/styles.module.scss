@@ -8,7 +8,7 @@
 
   // Cover up outer borders on Column component
   margin-inline: calc(-1 * var(--bw-default));
-  padding-top: var(--space-1);
+  padding-block-start: var(--space-1);
   color: var(--color-text-primary);
   background: var(--color-bg-primary);
   border-radius: var(--column-panel-radius, 8px) var(--column-panel-radius, 8px)
@@ -30,9 +30,12 @@
     background-attachment: fixed;
   }
 
+  :global(.layout-single-column) & {
+    padding-block-start: 0;
+  }
+
   @media (width < variables.$mobile-menu-breakpoint) {
     :global(.layout-single-column) & {
-      padding-top: 0;
       margin-inline: 0;
       background: var(--color-bg-primary);
     }
@@ -174,7 +177,6 @@
 
 :global([data-classic-layout]) {
   .root {
-    padding-block-start: 0;
     border-block-end: 1px solid var(--color-border-primary);
   }
 
