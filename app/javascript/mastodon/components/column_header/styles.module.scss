@@ -62,26 +62,25 @@
     opacity: 1;
     transition-timing-function: ease-out;
   }
+}
 
-  // Glow effect when there's new content
-  &::before {
-    content: '';
-    pointer-events: none;
-    position: absolute;
-    bottom: calc(-1 * var(--space-4));
-    inset-inline: 0;
-    z-index: -2;
-    height: var(--space-8);
-    background: radial-gradient(
-      ellipse,
-      rgb(from var(--color-bg-brand-base) r g b / 25%) 0%,
-      transparent 60%
-    );
-    opacity: 0;
-    transition: opacity 250ms ease-in;
-  }
+// The unread glow sits below the header independently of the viewport gap.
+.unreadGlow {
+  pointer-events: none;
+  position: absolute;
+  bottom: calc(-1 * var(--space-4));
+  inset-inline: 0;
+  z-index: -2;
+  height: var(--space-8);
+  background: radial-gradient(
+    ellipse,
+    rgb(from var(--color-bg-brand-base) r g b / 25%) 0%,
+    transparent 60%
+  );
+  opacity: 0;
+  transition: opacity 250ms ease-in;
 
-  &.withGlow::before {
+  .withGlow & {
     opacity: 1;
     transition-timing-function: ease-out;
   }

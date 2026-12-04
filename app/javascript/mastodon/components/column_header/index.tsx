@@ -135,6 +135,7 @@ export const ColumnHeader: React.FC<ColumnHeaderProps> = ({
       {hasExtraStickyContent && (
         <div className={classes.extraStickyContent}>{extraStickyContent}</div>
       )}
+      <span className={classes.unreadGlow} aria-hidden='true' />
     </header>
   );
 };
