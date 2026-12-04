@@ -34,10 +34,6 @@
   :global(.account__avatar img) {
     border-radius: 6px;
   }
-
-  .footer > :global(.nofan-reactions) {
-    margin-inline-start: calc(-1 * var(--first-col-width));
-  }
 }
 
 .isQuote {
