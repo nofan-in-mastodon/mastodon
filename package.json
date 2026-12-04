@@ -159,6 +159,7 @@
     "@vitest/browser-playwright": "4.1.10",
     "@vitest/coverage-v8": "4.1.9",
     "@vitest/ui": "4.1.9",
+    "@webgpu/types": "^0.1.74",
     "chromatic": "18.0.0",
     "eslint": "9.39.5",
     "eslint-import-resolver-typescript": "4.4.5",
