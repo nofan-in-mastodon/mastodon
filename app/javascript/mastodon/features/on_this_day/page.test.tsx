@@ -7,6 +7,7 @@ import {
   apiGetOnThisDay,
   apiGetOnThisDayState,
 } from '@/mastodon/api/on_this_day';
+import { ColumnsContextProvider } from '@/mastodon/features/ui/util/columns_context';
 import { reducerWithInitialState } from '@/mastodon/reducers';
 import type { onThisDay } from '@/mastodon/reducers/slices/on_this_day';
 import { resetForDate } from '@/mastodon/reducers/slices/on_this_day';
@@ -34,12 +35,15 @@ const makeStore = (initial: Partial<ReturnType<typeof onThisDay>> = {}) =>
 const mount = async (
   store: ReturnType<typeof makeStore>,
   withPolling = false,
+  multiColumn = false,
 ) => {
   await act(async () => {
     render(
       <Provider store={store}>
         {withPolling && <OnThisDayController />}
-        <OnThisDayPage />
+        <ColumnsContextProvider multiColumn={multiColumn}>
+          <OnThisDayPage />
+        </ColumnsContextProvider>
       </Provider>,
     );
     await Promise.resolve();
@@ -52,6 +56,14 @@ const advance = async (ms: number) => {
 };
 
 beforeEach(() => {
+  vi.stubGlobal(
+    'IntersectionObserver',
+    class {
+      observe = vi.fn();
+      unobserve = vi.fn();
+      disconnect = vi.fn();
+    },
+  );
   vi.stubGlobal(
     'ResizeObserver',
     class {
@@ -82,6 +94,16 @@ afterEach(() => {
 });
 
 describe('On This Day page waiting and empty states', () => {
+  it.each([true, false])(
+    'uses a column scroller only in multi-column mode (%s)',
+    async (multiColumn) => {
+      await mount(makeStore(), false, multiColumn);
+      expect(
+        Boolean(screen.getByLabelText('Loading').closest('.scrollable')),
+      ).toBe(multiColumn);
+    },
+  );
+
   it('shows an empty day immediately without fetching content or returning to a skeleton', async () => {
     await mount(makeStore({ state: 'empty' }), true);
     expect(screen.getByText(emptyMessage)).toBeTruthy();
